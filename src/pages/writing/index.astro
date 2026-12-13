@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+---
+
+<Base title="Writing">
+  <h1>Writing</h1>
+  {
+    posts.length > 0 && (
+      <ul>
+        {posts.map((p) => (
+          <li>
+            <strong>{p.data.title}</strong>: {p.data.description}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>

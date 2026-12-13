@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import { facts } from "../facts";
+---
+
+<Base title={facts.name}>
+  <h1>{facts.name}</h1>
+  <p>{facts.title}</p>
+  <p>{facts.sentence}</p>
+  <p>{facts.bio}</p>
+  <p>{facts.stack}</p>
+  <p>
+    <a href="/cv/">CV</a> · <a href={facts.github}>GitHub</a> · <a href={facts.linkedin}>LinkedIn</a> ·
+    <a href={`mailto:${facts.email}`}>Email</a>
+  </p>
+</Base>

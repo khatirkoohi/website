@@ -1,0 +1,42 @@
+---
+import { facts } from "../facts";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = facts.sentence } = Astro.props;
+const nav = [
+  ["/", "Home"],
+  ["/work/", "Work"],
+  ["/writing/", "Writing"],
+  ["/cv/", "CV"],
+  ["/contact/", "Contact"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === facts.name ? title : `${title} · ${facts.name}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href={`mailto:${facts.email}`}>Email</a> · <a href={facts.github}>GitHub</a> · <a href={facts.linkedin}>LinkedIn</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { facts } from "../facts";
+import { cv } from "../cv";
+
+// cv.ts marks bold with **text**; the strings are our own, so set:html is safe here.
+const bold = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+---
+
+<Base title="CV">
+  <h1>{facts.name}</h1>
+  <p><strong>{facts.title}</strong></p>
+  <p>
+    <a href={`mailto:${facts.email}`}>{facts.email}</a> · <a href={facts.site}>{new URL(facts.site).host}</a> ·
+    <a href={facts.github}>{facts.github.replace("https://", "")}</a> ·
+    <a href={facts.linkedin}>{facts.linkedin.replace("https://", "")}</a>
+  </p>
+
+  <h2>Summary</h2>
+  <p>{cv.summary}</p>
+
+  <h2>Experience</h2>
+  {
+    cv.experience.map((role) => (
+      <section>
+        <h3>{role.heading}</h3>
+        <p>{role.dates}</p>
+        <ul>
+          {role.bullets.map((b) => (
+            <li set:html={bold(b)} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <h2>Skills</h2>
+  <ul>
+    {
+      cv.skills.map((s) => (
+        <li>
+          <strong>{s.label}:</strong> {s.text}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Education</h2>
+  <ul>{cv.education.map((e) => <li set:html={bold(e)} />)}</ul>
+
+  <h2>Languages</h2>
+  <p>{cv.languages}</p>
+</Base>
