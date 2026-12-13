@@ -1,15 +1,13 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Figure from "../../components/Figure.astro";
 import { facts } from "../../facts";
+import { posts as published, minutes, month } from "../../lib/content";
 
-const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
-);
+const posts = await published();
 ---
 
-<Base title="Writing">
+<Base title="Writing" description={`Posts by ${facts.name}, ${facts.title}.`}>
   <section class="hero">
     <div>
       <p class="label bracket">// 03 — Writing</p>
@@ -24,10 +22,19 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
         <p class="lede">{facts.writingPlaceholder}</p>
       </div>
     ) : (
-      <ul>
+      <ul class="rows">
         {posts.map((p) => (
-          <li>
-            <strong>{p.data.title}</strong>: {p.data.description}
+          <li class="row post-row">
+            <span class="idx label">
+              <time datetime={p.data.published.toISOString()}>{month(p.data.published)}</time> · {minutes(p)} min
+            </span>
+            <div>
+              <h2 class="post-title">
+                <a href={`/writing/${p.id}/`}>{p.data.title}</a>
+              </h2>
+              <p class="muted">{p.data.description}</p>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
           </li>
         ))}
       </ul>

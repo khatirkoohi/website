@@ -326,12 +326,14 @@ footer {
   font-weight: 500;
   letter-spacing: var(--track-index);
 }
-.row-title a::after {
+.row-title a::after,
+.post-title a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.row-title a:focus-visible {
+.row-title a:focus-visible,
+.post-title a:focus-visible {
   outline: none;
 }
 .row .detail {
@@ -530,6 +532,142 @@ footer {
   font-size: var(--t-label);
 }
 
+/* Work: project cards (shown once a project is public) */
+.cards {
+  border-top: 1px solid var(--ink);
+}
+.card {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) minmax(0, 360px);
+  column-gap: var(--s5);
+  padding-block: var(--s6) var(--s8);
+  border-bottom: 1px solid var(--rule);
+}
+.card-title {
+  font-size: var(--t-h2);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: var(--track-h2);
+}
+.card .summary {
+  margin-top: var(--s3);
+  max-width: 30em;
+  color: var(--ink-2);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s5);
+  margin-top: var(--s5);
+}
+.links a {
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
+}
+.links a:hover {
+  color: var(--accent);
+}
+.number .big {
+  font-size: var(--t-big);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.number .unit {
+  margin-top: var(--s2);
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.number .method {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px dashed var(--rule);
+  color: var(--ink-2);
+}
+.number .method strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Writing: post rows and post pages */
+.post-row {
+  grid-template-columns: 200px minmax(0, 1fr) 40px;
+  padding-block: var(--s5);
+}
+.post-title {
+  font-size: var(--t-post);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: var(--track-post);
+}
+.post-row .muted {
+  margin-top: var(--s2);
+  font-size: 16px;
+}
+.hero h1.post-h1 {
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1;
+}
+.prose {
+  max-width: 46em;
+}
+.bio + .prose {
+  margin-top: var(--s4);
+}
+.prose > * + * {
+  margin-top: var(--s4);
+}
+.prose h2 {
+  margin-top: var(--s7);
+  font-size: var(--t-post);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: var(--track-post);
+}
+.prose h3 {
+  margin-top: var(--s6);
+  font-size: var(--t-cv-role);
+  font-weight: 500;
+}
+.prose a {
+  border-bottom: 1px solid var(--accent);
+}
+.prose ul li,
+.prose ol li {
+  position: relative;
+  padding-left: 18px;
+}
+.prose ul li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.prose ol {
+  padding-left: 18px;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.prose pre {
+  overflow-x: auto;
+  padding: var(--s4);
+  background: var(--surface);
+  font-size: var(--t-mono-l);
+}
+.prose blockquote {
+  margin: 0;
+  padding-left: var(--s4);
+  border-left: 2px solid var(--rule);
+  color: var(--ink-2);
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Footer */
 .site-footer {
   margin-top: var(--s9);
@@ -677,6 +815,17 @@ footer {
   .pairs dd + dt {
     margin-top: var(--s3);
   }
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s4);
+  }
+  .post-row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    grid-template-areas: "idx arrow" "title title";
+  }
+  .post-row > div {
+    grid-area: title;
+  }
   .meta {
     flex-direction: column;
     gap: var(--s3);
@@ -686,5 +835,89 @@ footer {
   }
   .wordmark {
     margin-top: var(--s6);
+  }
+}
+
+/* Print (the CV PDF): plain A4 pages, no site chrome, no figures. */
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+@media print {
+  :root {
+    --paper: #fff;
+    --ink: #111110;
+    --ink-2: #5e5d58;
+    --rule: #d8d6cf;
+    --accent: #c93a0a;
+    --t-cv-name: 22px;
+    --t-cv-role: 14px;
+    --t-bio: 12px;
+    --t-bullet: 11.5px;
+    --t-label: 9px;
+  }
+  html {
+    font-size: 11.5px;
+  }
+  body {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .site-header,
+  .site-footer,
+  .guides,
+  #dots,
+  .cv-hero,
+  .slot {
+    display: none !important;
+  }
+  .wrap {
+    width: auto;
+  }
+  .cv-section {
+    grid-template-columns: 26mm minmax(0, 1fr);
+    column-gap: 6mm;
+    padding-block: 3.5mm;
+    break-inside: auto;
+  }
+  .cv-hero + .cv-section {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .bio {
+    max-width: none;
+    line-height: 1.5;
+  }
+  .role + .role {
+    margin-top: 4mm;
+  }
+  .role-head {
+    break-after: avoid;
+  }
+  .role-head .mono {
+    font-size: 9px;
+  }
+  .bullets {
+    margin-top: 1.5mm;
+    max-width: none;
+  }
+  .bullets li {
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+  .bullets li + li {
+    margin-top: 0.8mm;
+  }
+  .cv-section:has(.pairs) {
+    break-inside: avoid;
+  }
+  .pairs {
+    gap: 1mm 5mm;
+    grid-template-columns: 26mm minmax(0, 1fr);
+    font-size: 11.5px;
+  }
+  .contact-line {
+    margin-top: 1.5mm;
+    font-size: 10px;
   }
 }

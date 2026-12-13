@@ -1,13 +1,13 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Figure from "../../components/Figure.astro";
 import { facts } from "../../facts";
+import { projects as published, isExternal } from "../../lib/content";
 
-const projects = await getCollection("projects", ({ data }) => !data.draft);
+const projects = await published();
 ---
 
-<Base title="Work">
+<Base title="Work" description={`Public projects by ${facts.name}, ${facts.title}, each with one measured number and its method.`}>
   <section class="hero">
     <div>
       <p class="label bracket">// 02 — Work</p>
@@ -22,10 +22,33 @@ const projects = await getCollection("projects", ({ data }) => !data.draft);
         <p class="lede">{facts.workPlaceholder}</p>
       </div>
     ) : (
-      <ul>
-        {projects.map((p) => (
-          <li>
-            <strong>{p.data.title}</strong>: {p.data.summary}
+      <ul class="cards">
+        {projects.map((p, i) => (
+          <li class="card">
+            <span class="mono muted">// {String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h2 class="card-title">
+                <a href={`/work/${p.id}/`}>{p.data.title}</a>
+              </h2>
+              <p class="summary">{p.data.summary}</p>
+              <p class="links mono">
+                {p.data.links.map((l) => (
+                  <a href={l.url}>
+                    {l.label} <span aria-hidden="true">{isExternal(l.url) ? "↗" : "→"}</span>
+                  </a>
+                ))}
+                <a href={`/work/${p.id}/`}>
+                  Write-up <span aria-hidden="true">→</span>
+                </a>
+              </p>
+            </div>
+            <div class="number">
+              <p class="big">{p.data.number.value}</p>
+              <p class="unit">{p.data.number.label}</p>
+              <p class="method mono">
+                <strong>Method:</strong> {p.data.number.method}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

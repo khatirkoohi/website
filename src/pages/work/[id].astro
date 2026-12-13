@@ -1,0 +1,58 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Figure from "../../components/Figure.astro";
+import { projects, isExternal } from "../../lib/content";
+
+export async function getStaticPaths() {
+  return (await projects()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+
+<Base title={d.title} description={d.summary} type="article">
+  <section class="hero">
+    <div>
+      <p class="label bracket">// 02 — Work</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+    </div>
+    <Figure name="fault" />
+  </section>
+
+  <section class="section cv-section">
+    <h2 class="label">Problem</h2>
+    <p class="bio">{d.problem}</p>
+  </section>
+  <section class="section cv-section">
+    <h2 class="label">What I built</h2>
+    <div>
+      <p class="bio">{d.built}</p>
+      {p.body?.trim() && <div class="prose"><Content /></div>}
+    </div>
+  </section>
+  <section class="section cv-section">
+    <h2 class="label">Number</h2>
+    <div class="number">
+      <p class="big">{d.number.value}</p>
+      <p class="unit">{d.number.label}</p>
+      <p class="method mono"><strong>Method:</strong> {d.number.method}</p>
+    </div>
+  </section>
+  {
+    d.links.length > 0 && (
+      <section class="section cv-section">
+        <h2 class="label">Links</h2>
+        <p class="links mono">
+          {d.links.map((l) => (
+            <a href={l.url}>
+              {l.label} <span aria-hidden="true">{isExternal(l.url) ? "↗" : "→"}</span>
+            </a>
+          ))}
+        </p>
+      </section>
+    )
+  }
+</Base>

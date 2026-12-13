@@ -7,8 +7,12 @@ import { facts } from "../facts";
 interface Props {
   title: string;
   description?: string;
+  type?: "website" | "article";
 }
-const { title, description = facts.sentence } = Astro.props;
+const { title, description = facts.sentence, type = "website" } = Astro.props;
+const fullTitle = title === facts.name ? title : `${title} · ${facts.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = { image: new URL("/og.png", Astro.site), alt: `${facts.name}, ${facts.title}: ${facts.sentence}` };
 const nav = [
   ["/", "Home"],
   ["/work/", "Work"],
@@ -25,9 +29,24 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title === facts.name ? title : `${title} · ${facts.name}`}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={facts.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og.image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og.image} />
+    <meta name="twitter:image:alt" content={og.alt} />
+    <link rel="alternate" type="application/rss+xml" title={`${facts.name} · Writing`} href="/rss.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <ClientRouter />
