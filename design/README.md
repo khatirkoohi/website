@@ -15,7 +15,7 @@ Personal site of Mojtaba Khatirkoohi. Plain, technical, mostly text. Light theme
 
 The grey boxes that say "Mockup only" on Work and Writing are notes for the build, not part of the site. `NN,NNN` and the bracketed method on the project card are placeholders: real values come from the claim ledger when the project ships.
 
-`motion/` holds the working reference code for the dot figures (`dots.js`, `morph.js`) and `reference.html`, the five pages with the live morph.
+`motion/` holds the working reference prototype for the 3D dot field (`field3d.js`) and `reference.html`, the five pages with the live morph.
 
 ## Colour
 
@@ -71,31 +71,33 @@ Steps (px): **4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192** (`--s1` … `--s11`).
 
 ## Figures (the dots)
 
-One field of **1,800 square dots**, 2.4 px (2 px when the figure box is under 420 px wide), ink at 0.25–0.95 opacity, a few accent dots at double size. Each page has one figure in a fixed box:
+One field of **16,000 round dots** (7,000 on screens under 760 px wide or with 4 CPU cores or fewer; 2,500 square dots where WebGL2 is missing). Each page's figure is a **living 3D object**: a function of particle index and time, rotated and seen in perspective (focal length 900 px). Dots are about 2 px (1.9 on small screens), scaled by depth; alpha fades with depth (×0.25 to ×1); accent dots are 1.9× larger. Light theme: ink on paper; dark: additive glow. Each page has one figure in a fixed box; the object may reach a little past the box.
 
 | Page | Shape | Box | Meaning |
 |---|---|---|---|
-| Home | `settle`: scattered dots funnel through a gate and leave as an ordered grid | 5 cols, square (4:3 on phone) | Events in, settled records out: the one sentence |
-| Work | `fault`: an ordered grid with displaced accent dots and one faded, dropped column | 4:3 | Faulty events and a killed worker: the harness |
-| Writing | `lines`: dots set as a paragraph | 4:3 | Text |
-| CV | `rule`: the dots become a dotted rule across the page with four markers | full width × 72 px (48 on phone) | A divider; four roles |
-| Contact | `ring`: an open ring seen at an angle | 4:3 | An open connection |
+| Home | `settle`, **vortex to lattice**: a spinning vortex swallows scattered events, a thin stream carries them out, and they settle into a slowly turning block of records with a write-wave running through it | 5 cols, square (4:3 on phone) | Events in, settled records out: the one sentence |
+| Work | `fault`, **fault lattice**: a turning lattice of records; a fault plane sweeps through and throws accent events out of place, and one worker's layer drops away, fades and climbs back in | 4:3 | Faulty events and a killed worker, self-healing: the harness |
+| Writing | `lines`, **turning book**: an open book of dotted lines; one page keeps turning, its far edge lagging like paper | 4:3 | Text |
+| CV | `rule`, **double helix**: a turning double helix across the page with four accent rungs | full width × 72 px (48 on phone) | A divider; four roles |
+| Contact | `ring`, **linked rings**: two linked rings (a Hopf link) with dots flowing round them and one bright message travelling | 4:3 | A connection |
 
 ## Motion: how the morph stays seamless
 
-The figures move only between pages and on first load. Everything else is still.
+The figures are alive all the time they are on screen; between pages one field of dots morphs from one object to the next.
 
-1. **One canvas for the whole site.** A single `<canvas>` fixed behind the content, kept alive across page loads with Astro's `<ClientRouter />` and `transition:persist` on the component that holds it. The page never reloads it, so the dots are the same objects before and after a click.
-2. **Every shape has exactly 1,800 points.** Point *i* of one shape flies to point *i* of the next. No dots appear or vanish, so nothing pops.
-3. **Each page only names a slot.** The page has an empty box, `<div data-slot="fault">`, where the figure belongs. After each navigation (`astro:after-swap`) the canvas reads the new slot's position and size, asks `Dots.shape(name, w, h)` for targets, and stores them **relative to the slot**. Each frame adds the slot's current screen position, so the figure scrolls with the page and refits on resize.
-4. **Timing.** 1.1 s per dot, cubic in-out. Each dot starts after a delay of 0–0.45 s based on its target's x position plus up to 0.12 s of random, so the change sweeps left to right instead of all at once. A small sideways swing mid-flight bends the paths. Accent colour switches on at 60% of the flight.
-5. **The rest of the page** crossfades in 0.5 s (opacity plus 8 px rise) through the router's view transition, so text and dots arrive together.
-6. **First load:** the dots start as one thin line through the figure's box and open into the figure.
-7. **Idle:** once landed, each dot drifts under a pixel. The loop stops when the figure is off screen or the tab is hidden; it runs again on scroll.
-8. **No JavaScript:** the router falls back to normal links; each slot shows a static PNG of its figure (`<noscript>` image, exported from `Dots.renderStatic`), so the page looks the same, just without motion.
-9. **Reduced motion** (`prefers-reduced-motion: reduce`): dots jump to the new shape, no idle drift, no crossfade.
-10. **Cost:** Canvas 2D, about 1,800 `fillRect` calls per frame; device pixel ratio capped at 2. No WebGL or libraries needed. `aria-hidden="true"` on the canvas; the figure carries no information that isn't in the text.
+1. **One WebGL2 canvas for the whole site.** A single `<canvas>` fixed behind the content (`aria-hidden`, `pointer-events: none`), kept alive across page loads with Astro's `<ClientRouter />` and `transition:persist`. Code: `src/scripts/field3d.ts` (engine), `src/scripts/shapes3d.ts` (shapes), `src/scripts/field3d.worker.ts` (shape evaluation off the main thread). Reference prototype: `design/motion/field3d.js` with `reference.html`.
+2. **Same particles, index-matched.** Particle *i* of one shape flies to particle *i* of the next. No dots appear or vanish in a morph.
+3. **Each page only names a slot.** `<div data-slot="fault">` marks where the figure belongs. After each navigation (`astro:after-swap`) the engine retargets to the new slot. A Web Worker evaluates the shape every frame relative to the slot; the main thread adds the slot's current screen position, so the figure scrolls with the page and refits on resize. A page without a slot fades the dots out where they are.
+4. **Interruptible.** At each retarget every dot starts from where it is shown at that moment, mid-flight and swirl included, so clicking again mid-morph never makes a dot jump.
+5. **Timing.** 1.5 s per dot, cubic in-out. Each dot starts after a delay of 0–0.55 s by its target's x position plus up to 0.25 s of random, so the change sweeps left to right. Mid-flight the dots swirl like dust (up to about 190 px, peaking halfway). Accent colour switches on at 60% of the flight.
+6. **The rest of the page** crossfades in 0.5 s (opacity plus 8 px rise) through the router's view transition.
+7. **First load:** the dots start as one thin, invisible line through the figure's box and open into the object.
+8. **Pointer:** dots within about 85 px of the pointer move away (up to 34 px) and grow a little. Mouse and pen on hover; touch only while a finger moves.
+9. **Loop:** runs while a morph is running or the slot is on screen; stops when the slot is off screen or the tab is hidden, and starts again on scroll, pointer move or tab return.
+10. **No JavaScript:** the router falls back to normal links; each slot shows a still of its shape at t = 3 (`<noscript>` image, `npm run figures`, drawn with the engine's projection, dot size and alpha).
+11. **Reduced motion** (`prefers-reduced-motion: reduce`): time frozen at t = 3, no swirl, no idle motion, no pointer effect; dots jump to the new shape; no crossfade.
+12. **Cost:** device pixel ratio capped at 2; no allocations in the frame loop (scratch arrays). Main thread about 1 ms per frame settled and 3–5 ms during a morph at 16,000 dots (Edge, integrated GPU); the GPU draws one point list.
 
 ## Do not
 
-Stock photos, AI or robot imagery, skill bars or percentages, employer logos, maps or flags, a "hire me" banner, location, gradients, shadows, rounded corners (the status dot is the only round thing).
+Stock photos, AI or robot imagery, skill bars or percentages, employer logos, maps or flags, a "hire me" banner, location, gradients, shadows, rounded corners (the status dot and the field's dots are the only round things).

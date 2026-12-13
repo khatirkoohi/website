@@ -5,8 +5,8 @@
 <canvas id="dots" aria-hidden="true" transition:persist></canvas>
 
 <script>
-  import { startMorph } from "../scripts/morph";
+  import { startField } from "../scripts/field3d";
 
   const cv = document.getElementById("dots");
-  if (cv instanceof HTMLCanvasElement) startMorph(cv);
+  if (cv instanceof HTMLCanvasElement) startField(cv);
 </script>

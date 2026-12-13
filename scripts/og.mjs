@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { facts } from "../src/facts.ts";
+import { points, drawDots } from "./dots-still.mjs";
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const font = (file) => `url(data:font/woff2;base64,${readFileSync(path(`../node_modules/${file}`)).toString("base64")})`;
@@ -32,14 +33,18 @@ canvas { position: absolute; right: 76px; top: 140px; width: 400px; height: 400p
 <div class="frame"></div>
 <div class="top"><span class="brand">M. ${esc(rest.join(" "))}</span><span class="host">${new URL(facts.site).host}</span></div>
 <div class="text"><p class="label"><b>[</b>&ensp;// ${esc(facts.title)}&ensp;<b>]</b></p><h1>${esc(first)}<br>${esc(rest.join(" "))}</h1><p class="lede">${esc(facts.sentence)}</p></div>
-<canvas data-shape="settle"></canvas>`;
+<canvas></canvas>`;
 
 // shortcut: uses the installed Edge instead of a downloaded Chromium; set PW_CHANNEL=chrome (or install Chromium) on other machines.
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msedge" });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
-await page.addScriptTag({ path: path("../design/motion/dots.js") });
+// the settle figure at t = 3, as on the home page
+await page.evaluate(
+  ([draw, args]) => new Function(`return ${draw}`)()({ ...args, canvas: document.querySelector("canvas") }),
+  [drawDots.toString(), { pts: points("settle", 400, 400, false), w: 400, h: 400, dpr: 1, ink: "#111110", accent: "#c93a0a", dark: false }],
+);
 await page.screenshot({ path: path("../public/og.png") });
 await browser.close();
 console.log("Wrote public/og.png");

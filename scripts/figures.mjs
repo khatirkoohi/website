@@ -1,11 +1,11 @@
-// Renders each dot figure with Dots.renderStatic (design/motion/dots.js) to public/figures/<name>[-phone]-<theme>.png at 2x.
+// Renders each 3D dot figure at t = 3 to public/figures/<name>[-phone]-<theme>.png at 2x (transparent),
+// for the <noscript> images in src/components/Figure.astro.
 import { chromium } from "playwright-core";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { points, drawDots } from "./dots-still.mjs";
 
-const root = new URL("..", import.meta.url);
-const dots = fileURLToPath(new URL("design/motion/dots.js", root));
-const out = fileURLToPath(new URL("public/figures/", root));
+const out = fileURLToPath(new URL("../public/figures/", import.meta.url));
 
 // Box sizes in CSS px: desktop column is 5/12 of 1200 minus the gap (480); phone content is 390 - 2 x 20.
 const figures = [
@@ -19,26 +19,31 @@ const figures = [
 ];
 // Same values as --ink and --accent in src/styles/tokens.css.
 const themes = {
-  light: { ink: "#111110", accent: "#C93A0A" },
-  dark: { ink: "#ECEBE6", accent: "#FF6A2B" },
+  light: { ink: "#111110", accent: "#c93a0a", dark: false },
+  dark: { ink: "#ecebe6", accent: "#ff6a2b", dark: true },
 };
 
 await mkdir(out, { recursive: true });
 // shortcut: uses the installed Edge instead of a downloaded Chromium; set PW_CHANNEL=chrome (or install Chromium) on other machines.
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msedge" });
-const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1400, height: 1200 } });
-
-for (const [theme, c] of Object.entries(themes)) {
-  const canvases = figures
-    .map(([file, w, h]) => `<canvas id="${file}" data-shape="${file.split("-")[0]}" style="width:${w}px;height:${h}px"></canvas>`)
-    .join("");
-  await page.setContent(
-    `<style>:root{--ink:${c.ink};--accent:${c.accent}}body{margin:0}canvas{display:block}</style>${canvases}`,
-  );
-  await page.addScriptTag({ path: dots });
-  for (const [file] of figures) {
-    await page.locator(`#${file}`).screenshot({ path: `${out}${file}-${theme}.png`, omitBackground: true });
+const page = await browser.newPage();
+await page.setContent("<canvas></canvas>");
+let n = 0;
+for (const [file, w, h] of figures) {
+  const [name, variant] = file.split("-");
+  const pts = points(name, w, h, variant === "phone");
+  for (const [theme, c] of Object.entries(themes)) {
+    const dataUrl = await page.evaluate(
+      ([draw, args]) => {
+        const canvas = document.querySelector("canvas");
+        new Function(`return ${draw}`)()({ ...args, canvas });
+        return canvas.toDataURL("image/png");
+      },
+      [drawDots.toString(), { pts, w, h, dpr: 2, ...c }],
+    );
+    await writeFile(`${out}${file}-${theme}.png`, Buffer.from(dataUrl.split(",")[1], "base64"));
+    n++;
   }
 }
 await browser.close();
-console.log(`Wrote ${figures.length * 2} figures to public/figures/`);
+console.log(`Wrote ${n} figures to public/figures/`);

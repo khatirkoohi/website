@@ -24,7 +24,7 @@ Everything here can be read by anyone, for good: the files, every commit message
 | Name, title, the one sentence, bio, stack, email, links | `src/facts.ts` (the only place) |
 | CV page and the PDF | `src/cv.ts` (the only place); `npm run cv:pdf` writes `public/Mojtaba-Khatirkoohi-CV.pdf` |
 | Design: colours, type, spacing, figures, motion, the do-not list | `design/README.md`, the PNGs in `design/` |
-| The dot figures and the morph between pages | `src/components/DotField.astro`, `design/motion/`; still images with `npm run figures` |
+| The 3D dot field and the morph between pages | `src/components/DotField.astro`, `src/scripts/field3d.ts` (engine), `src/scripts/shapes3d.ts` (shapes), `src/scripts/field3d.worker.ts`; prototype in `design/motion/`; still images with `npm run figures` |
 | Link preview image | `npm run og` writes `public/og.png` |
 | Projects and posts | `src/content/` (Work and Writing show their placeholders until the first one is published) |
 
