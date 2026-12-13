@@ -10,7 +10,9 @@
     "check": "astro check",
     "figures": "node scripts/figures.mjs",
     "cv:pdf": "astro build && node scripts/cv-pdf.mjs",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:words": "node scripts/check-words.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks private words in the commit message (scripts/check-words.mjs).
+exec node scripts/check-words.mjs --msg "$1"

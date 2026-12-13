@@ -32,6 +32,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check files and commit messages for private words
+        env:
+          BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
+        run: |
+          npm run check:words
+          node scripts/check-words.mjs --history
       - run: npm run check
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

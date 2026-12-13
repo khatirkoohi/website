@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks private words in staged files (scripts/check-words.mjs).
+exec node scripts/check-words.mjs --staged
