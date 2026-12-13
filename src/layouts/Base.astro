@@ -1,5 +1,7 @@
 ---
 import "../styles/site.css";
+import { ClientRouter } from "astro:transitions";
+import DotField from "../components/DotField.astro";
 import { facts } from "../facts";
 
 interface Props {
@@ -28,9 +30,11 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <ClientRouter />
   </head>
   <body>
     <div class="guides" aria-hidden="true"></div>
+    <DotField />
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/">M. {facts.name.split(" ").at(-1)}</a>

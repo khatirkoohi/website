@@ -1,5 +1,5 @@
 ---
-// A figure slot with a static image of its dot figure, light or dark by colour scheme.
+// A figure slot. With JavaScript the dot canvas draws into it; without, a static image of its figure shows (light or dark).
 // Shapes with a different box on phone (settle, rule) also have -phone images.
 interface Props {
   name: "settle" | "fault" | "lines" | "rule" | "ring";
@@ -12,7 +12,8 @@ const phoneMq = "(max-width: 759px)";
 ---
 
 <div class="slot" data-slot={name}>
-  <picture>
+  <noscript>
+    <picture>
     {
       phone && (
         <>
@@ -23,5 +24,6 @@ const phoneMq = "(max-width: 759px)";
     }
     <source media="(prefers-color-scheme: dark)" srcset={src("", "dark")} />
     <img src={src("", "light")} alt="" width={size[0]} height={size[1]} decoding="async" />
-  </picture>
+    </picture>
+  </noscript>
 </div>
