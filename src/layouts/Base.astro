@@ -52,6 +52,8 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     <ClientRouter />
   </head>
   <body>
+    {/* Cloudflare leaves email addresses inside email_off markers as written (no obfuscation script). */}
+    <Fragment set:html="<!--email_off-->" />
     <div class="guides" aria-hidden="true"></div>
     <DotField />
     <header class="site-header">
@@ -84,5 +86,6 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
       </div>
       <div class="wordmark" aria-hidden="true">{facts.name.split(" ").at(-1)}</div>
     </footer>
+    <Fragment set:html="<!--/email_off-->" />
   </body>
 </html>
