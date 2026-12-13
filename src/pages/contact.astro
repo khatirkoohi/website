@@ -1,13 +1,35 @@
 ---
 import Base from "../layouts/Base.astro";
+import Figure from "../components/Figure.astro";
 import { facts } from "../facts";
+
+const host = (url: string) => url.replace(/^https:\/\//, "");
+const rows = [
+  { label: "Email", href: `mailto:${facts.email}`, value: facts.email },
+  { label: "GitHub", href: facts.github, value: host(facts.github) },
+  { label: "LinkedIn", href: facts.linkedin, value: host(facts.linkedin) },
+];
 ---
 
 <Base title="Contact">
-  <h1>Contact</h1>
-  <ul>
-    <li><a href={`mailto:${facts.email}`}>{facts.email}</a></li>
-    <li><a href={facts.github}>GitHub</a></li>
-    <li><a href={facts.linkedin}>LinkedIn</a></li>
+  <section class="hero">
+    <div>
+      <p class="label bracket">// 05 — Contact</p>
+      <h1>Contact</h1>
+    </div>
+    <Figure name="ring" />
+  </section>
+  <ul class="rows">
+    {
+      rows.map((r) => (
+        <li class="row contact-row">
+          <span class="idx label">// {r.label}</span>
+          <span class="row-title">
+            <a href={r.href}>{r.value}</a>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </li>
+      ))
+    }
   </ul>
 </Base>

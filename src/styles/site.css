@@ -1,0 +1,646 @@
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-height: 100vh;
+  font-size: var(--t-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: var(--track-mono);
+}
+
+/* Dashed layout guides: content edges and centre, behind everything. */
+.guides {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: var(--wrap);
+  transform: translateX(-50%);
+  border-inline: 1px dashed var(--guide);
+  pointer-events: none;
+}
+.guides::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px dashed var(--guide);
+}
+header,
+main,
+footer {
+  position: relative;
+}
+
+/* [ // NAME ] labels: mono, uppercase, brackets in accent. */
+.label {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--t-label);
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.label.bracket::before {
+  content: "[\2002";
+  color: var(--accent);
+}
+.label.bracket::after {
+  content: "\2002]";
+  color: var(--accent);
+}
+
+/* Header */
+.site-header .wrap {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font-family: var(--font-mono);
+  font-size: var(--t-brand);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+.nav {
+  display: flex;
+  gap: var(--s6);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.nav .num {
+  opacity: 0.7;
+  margin-right: 0.4em;
+}
+.nav a:hover,
+.nav [aria-current="page"] {
+  color: var(--ink);
+}
+.nav [aria-current="page"]::before {
+  content: "[\2002";
+  color: var(--accent);
+}
+.nav [aria-current="page"]::after {
+  content: "\2002]";
+  color: var(--accent);
+}
+
+/* Heroes */
+.hero {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  column-gap: var(--s7);
+  align-items: end;
+  padding-block: var(--s8);
+}
+.hero-home {
+  align-items: center;
+  padding-block: var(--hero-pad);
+}
+.hero h1,
+.cv-top h1 {
+  margin-top: var(--s5);
+  font-size: var(--t-title);
+  line-height: 0.94;
+  font-weight: 500;
+  letter-spacing: var(--track-display);
+}
+.hero-home h1 {
+  font-size: var(--t-display);
+}
+.lede {
+  margin-top: var(--s6);
+  max-width: 21em;
+  font-size: var(--t-lede);
+  line-height: 1.32;
+  letter-spacing: var(--track-lede);
+}
+/* The caption sits in the hero's bottom padding, so it doesn't change the hero's height. */
+.hero-home figure {
+  position: relative;
+}
+.caption {
+  position: absolute;
+  top: 100%;
+  margin-top: var(--s4);
+}
+
+/* Figure slots: each holds a static image of its dot figure. */
+.slot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.slot[data-slot="settle"] {
+  aspect-ratio: 1;
+}
+.slot[data-slot="rule"] {
+  aspect-ratio: auto;
+  height: 72px;
+  margin-top: var(--s6);
+}
+.slot img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Sections */
+.section {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--section-pad);
+}
+.split {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  column-gap: var(--s7);
+}
+.label + * {
+  margin-top: var(--s5);
+}
+.bio {
+  max-width: 34em;
+  font-size: var(--t-bio);
+  line-height: 1.6;
+}
+.stack li {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono-l);
+  letter-spacing: var(--track-mono);
+  color: var(--ink-2);
+  padding-block: 6px;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.2;
+}
+
+/* Index rows: numbered links; the whole row inverts on hover. */
+.rows {
+  border-top: 1px solid var(--rule);
+}
+.row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) auto 40px;
+  column-gap: var(--s5);
+  align-items: baseline;
+  padding-block: var(--row-pad);
+  border-bottom: 1px solid var(--rule);
+}
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--s5));
+  z-index: -1;
+}
+.row:hover,
+.row:focus-within {
+  color: var(--paper);
+}
+.row:hover::before,
+.row:focus-within::before {
+  background: var(--ink);
+}
+.row:hover .muted,
+.row:focus-within .muted {
+  color: var(--paper);
+}
+.row > * {
+  margin-top: 0;
+}
+.row-title {
+  font-size: var(--t-index);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: var(--track-index);
+}
+.row-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row-title a:focus-visible {
+  outline: none;
+}
+.row .detail {
+  justify-self: end;
+}
+.row .detail a {
+  position: relative;
+  z-index: 1;
+}
+.row .detail a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.arrow {
+  justify-self: end;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono-l);
+}
+.muted {
+  color: var(--ink-2);
+}
+.contact-row {
+  grid-template-columns: 160px minmax(0, 1fr) 40px;
+  padding-block: 28px;
+}
+.contact-row .row-title {
+  font-size: var(--t-contact);
+  letter-spacing: var(--track-contact);
+  overflow-wrap: anywhere;
+}
+
+/* Placeholder: dashed box with a status dot while a list is empty. */
+.placeholder {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: center;
+  padding: var(--s7);
+  border: 1px dashed var(--ink-2);
+}
+.placeholder .lede {
+  margin: 0;
+  max-width: 24em;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.status::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 4px solid color-mix(in srgb, var(--accent) 22%, var(--paper));
+}
+
+/* CV */
+.cv-top h1 {
+  margin-top: 0;
+}
+.cv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s5);
+}
+.button {
+  position: relative;
+  display: inline-flex;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.button::before,
+.button::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 0 solid var(--accent);
+}
+.button::before {
+  top: -5px;
+  left: -5px;
+  border-width: 1px 0 0 1px;
+}
+.button::after {
+  bottom: -5px;
+  right: -5px;
+  border-width: 0 1px 1px 0;
+}
+.button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.button .arrow {
+  font-size: 14px;
+}
+.cv-hero {
+  padding-top: var(--hero-pad);
+  padding-bottom: var(--s7);
+}
+.cv-section {
+  padding-block: var(--s7);
+  display: grid;
+  grid-template-columns: 3fr 9fr;
+  column-gap: var(--s7);
+}
+.cv-section > .label {
+  padding-top: 0.5em;
+}
+.cv-section > .label + * {
+  margin-top: 0;
+}
+.cv-name {
+  font-size: var(--t-cv-name);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.cv-section .mono {
+  color: var(--ink-2);
+}
+.contact-line {
+  margin-top: var(--s4);
+}
+.role + .role {
+  margin-top: 40px;
+}
+.role-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s5);
+}
+.role-head h3 {
+  font-size: var(--t-cv-role);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.role-head h3 span {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.role-head .mono {
+  flex: 0 0 auto;
+  max-width: 42ch;
+  text-align: right;
+  text-wrap: balance;
+  font-size: var(--t-label);
+}
+.role-head .mono span {
+  display: block;
+}
+.role-head .mono .nowrap {
+  white-space: nowrap;
+}
+.bullets {
+  margin-top: var(--s3);
+  max-width: 46em;
+}
+.bullets li {
+  position: relative;
+  padding-left: 18px;
+  font-size: var(--t-bullet);
+  line-height: 1.6;
+}
+.bullets li + li {
+  margin-top: var(--s1);
+}
+.bullets li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.bullets strong {
+  font-weight: 600;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 6px var(--s5);
+  align-items: baseline;
+  font-size: var(--t-bullet);
+}
+.pairs .mono {
+  font-size: var(--t-label);
+}
+
+/* Footer */
+.site-footer {
+  margin-top: var(--s9);
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+.meta,
+.meta a {
+  color: var(--ink-2);
+}
+.meta nav {
+  display: flex;
+  gap: var(--s5);
+}
+.meta a:hover {
+  color: var(--ink);
+}
+.wordmark {
+  margin-top: var(--s7);
+  height: 0.62em;
+  overflow: hidden;
+  font-size: var(--t-wordmark);
+  line-height: 0.8;
+  font-weight: 600;
+  letter-spacing: var(--track-wordmark);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Phone */
+@media (max-width: 759px) {
+  .guides::after {
+    display: none;
+  }
+  .site-header .wrap {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s3);
+    padding-block: 18px 16px;
+  }
+  .nav {
+    gap: var(--s4);
+  }
+  .nav .num {
+    display: none;
+  }
+  .hero,
+  .hero-home,
+  .split,
+  .cv-section {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--s7);
+  }
+  .split {
+    padding-block: var(--section-pad);
+  }
+  .cv-section {
+    padding-block: var(--s6);
+  }
+  .hero {
+    padding-bottom: var(--s6);
+  }
+  .hero .slot {
+    margin-top: var(--s6);
+  }
+  .hero-home .slot {
+    margin-top: var(--s7);
+  }
+  .caption {
+    position: static;
+  }
+  .slot[data-slot="settle"] {
+    aspect-ratio: 4 / 3;
+  }
+  .slot[data-slot="rule"] {
+    height: 48px;
+    margin-top: var(--s5);
+  }
+  .split > * + * {
+    margin-top: var(--s5);
+  }
+  .cv-section > .label + * {
+    margin-top: var(--s4);
+  }
+  .split > div + div {
+    margin-top: var(--s7);
+  }
+  .row::before {
+    inset: 0 calc(-1 * var(--gutter-min));
+  }
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) 24px;
+    grid-template-areas: "idx title arrow" ". detail .";
+    row-gap: var(--s2);
+  }
+  .row .idx {
+    grid-area: idx;
+  }
+  .row .row-title {
+    grid-area: title;
+  }
+  .row .arrow {
+    grid-area: arrow;
+  }
+  .row .detail {
+    grid-area: detail;
+    justify-self: start;
+  }
+  .contact-row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    grid-template-areas: "idx idx" "title arrow";
+    padding-block: var(--row-pad);
+  }
+  .placeholder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    padding: var(--s5) var(--s5) var(--s6);
+  }
+  .cv-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s6);
+  }
+  .cv-hero {
+    padding-block: var(--s7) var(--s5);
+  }
+  .role-head {
+    flex-direction: column;
+    gap: var(--s1);
+  }
+  .role-head .mono {
+    max-width: none;
+    text-align: left;
+  }
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .pairs dd + dt {
+    margin-top: var(--s3);
+  }
+  .meta {
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .meta nav {
+    gap: var(--s4);
+  }
+  .wordmark {
+    margin-top: var(--s6);
+  }
+}

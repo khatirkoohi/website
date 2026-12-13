@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal site motion prototype</title>
+<meta name="claude:search" content="Motion prototype for a minimal personal website of a backend engineer. Click through Home, Work, Writing, CV and Contact and one field of dots morphs between a figure for each page. Light paper background, black type, one orange accent, monospace labels.">
+<link rel="stylesheet" href="site.css">
+<style>
+#dots { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+.frame { z-index: 1; }
+.view { animation: in .5s ease both; }
+@keyframes in { from { opacity: 0; transform: translateY(8px); } }
+.proto { position: fixed; right: 16px; bottom: 16px; z-index: 5; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; max-width: 280px; line-height: 1.5; }
+.proto button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 4px 8px; margin-top: 8px; cursor: pointer; letter-spacing: inherit; text-transform: inherit; }
+@media (prefers-reduced-motion: reduce) { .view { animation: none; } }
+@media (max-width: 600px) { .proto { font-size: 10px; max-width: 170px; right: 8px; bottom: 8px; padding: 8px; } }
+</style></head>
+<body><canvas id="dots" aria-hidden="true"></canvas><div class="frame">
+<header class="top"><a class="brand" href="#home" data-go="index"><i></i>M. Khatirkoohi</a><nav class="nav"><a href="#home" data-go="index"><span>01</span>Home</a><a href="#work" data-go="work"><span>02</span>Work</a><a href="#writing" data-go="writing"><span>03</span>Writing</a><a href="#cv" data-go="cv"><span>04</span>CV</a><a href="#contact" data-go="contact"><span>05</span>Contact</a></nav></header>
+<main><div class="view" data-view="index" hidden>
+<section class="hero">
+  <div><p class="label"><b>[</b> // Senior Backend Engineer <b>]</b></p>
+  <h1>Mojtaba<br>Khatirkoohi</h1>
+  <p class="lede">I build and run backend systems for data and payments: a network-management platform for national fixed-line voice networks, handling over 1M call records a day, and payment settlement for client websites.</p></div>
+  <div class="fig-wrap"><div class="fig" data-slot="settle"></div>
+  <p class="label fig-cap">Fig. 01 — events in, settled records out</p></div>
+</section>
+<section class="sec split">
+  <div><p class="label"><b>[</b> // About <b>]</b></p><p class="bio">Senior backend engineer with 7+ years in Python and PHP. At Ava Communication Industries I led a three-person team building a network-management platform for national fixed-line voice networks, handling over 1M call records a day. As a freelancer I build and run client systems end to end, from an English-teaching platform to a coach's member site with online payments and reconciliation.</p></div>
+  <div><p class="label"><b>[</b> // Stack <b>]</b></p>
+  <ul class="stack"><li><span>Python</span></li><li><span>FastAPI</span></li><li><span>PHP</span></li><li><span>Laravel</span></li><li><span>PostgreSQL</span></li><li><span>Redis</span></li><li><span>Docker</span></li></ul></div>
+</section>
+<section class="sec">
+  <p class="label"><b>[</b> // Start here <b>]</b></p>
+  <div class="rows">
+    <a class="row" href="#cv"><span class="n">// 01</span><span class="t">CV</span><span class="d">Read online · Download PDF</span><span class="ar">→</span></a>
+    <a class="row" href="https://github.com/khatirkoohi"><span class="n">// 02</span><span class="t">GitHub</span><span class="d">github.com/khatirkoohi</span><span class="ar">↗</span></a>
+    <a class="row" href="https://linkedin.com/in/khatirkoohi"><span class="n">// 03</span><span class="t">LinkedIn</span><span class="d">linkedin.com/in/khatirkoohi</span><span class="ar">↗</span></a>
+    <a class="row" href="mailto:m.khatirkoohi@gmail.com"><span class="n">// 04</span><span class="t">Email</span><span class="d">m.khatirkoohi@gmail.com</span><span class="ar">↗</span></a>
+  </div>
+</section></div><div class="view" data-view="work" hidden>
+<section class="head">
+  <div><p class="label"><b>[</b> // 02 — Work <b>]</b></p><h1>Work</h1></div>
+  <div class="fig-wrap"><div class="fig" data-slot="fault"></div></div>
+</section>
+<section class="ph">
+  <p class="label status"><i></i>In progress</p>
+  <p>First public project: a test harness that feeds a stream pipeline faulty events, kills its workers mid-run and checks the results. Code and results in January.</p>
+</section>
+<section class="sec" style="margin-top:var(--s9)">
+  <span class="note">Mockup only — project card, shown once a project is public</span>
+  <article class="card">
+    <span class="label">// 01</span>
+    <div><h3>Stream test harness</h3>
+      <p class="sum">Feeds a stream pipeline faulty events, kills its workers mid-run and checks that every result is still right.</p>
+      <p class="links mono"><a href="#">Code ↗</a><a href="#">Write-up →</a></p></div>
+    <div><p class="num">NN,NNN<small>events per run</small></p>
+      <p class="method"><b>Method:</b> [machine, data set, how many runs, which value is shown]. Rerun it: <span style="color:var(--accent)">make bench</span></p></div>
+  </article>
+</section></div><div class="view" data-view="writing" hidden>
+<section class="head">
+  <div><p class="label"><b>[</b> // 03 — Writing <b>]</b></p><h1>Writing</h1></div>
+  <div class="fig-wrap"><div class="fig" data-slot="lines"></div></div>
+</section>
+<section class="ph">
+  <p class="label status"><i></i>Next post</p>
+  <p>The first post comes in January: what the test harness found.</p>
+</section>
+<section class="sec" style="margin-top:var(--s9)">
+  <span class="note">Mockup only — one post in the list</span>
+  <a class="post" href="#"><span class="label">Jan 2027 · 6 min</span>
+    <div><h3>What the test harness found</h3><p>Faulty events, killed workers and what the pipeline did with them.</p></div>
+    <span class="mono" style="color:var(--accent);text-align:right">→</span></a>
+</section></div><div class="view" data-view="cv" hidden>
+<section class="cvhead">
+  <div><p class="label"><b>[</b> // 04 — CV <b>]</b></p><h1>CV</h1></div>
+  <a class="btn" href="Mojtaba-Khatirkoohi-CV.pdf">Download PDF <span>↓</span></a>
+</section>
+<div class="band" data-slot="rule"></div>
+<section class="cv"><p class="label">Profile</p>
+  <div class="cv-id"><h2>Mojtaba Khatirkoohi</h2><p>Senior Backend Engineer</p>
+  <p class="mono">m.khatirkoohi@gmail.com · khatirkoohi.com · github.com/khatirkoohi · linkedin.com/in/khatirkoohi</p></div></section>
+<section class="cv"><p class="label">Summary</p>
+  <p class="sum">Senior backend engineer with 7+ years in Python and PHP. Led a three-person team building a network-management platform for national fixed-line voice networks, handling over 1M call records a day. As a freelancer I build and run client systems end to end, including payment settlement and reconciliation for a coach's member site.</p></section>
+<section class="cv"><p class="label">Experience</p><div>
+  <article class="role"><header><h3>Independent Software Engineer <span>— freelance, private clients, part-time alongside mandatory national service</span></h3><p class="when">Mar 2025 – present</p></header>
+  <ul><li><b>Shervin Academy</b> (August 2025 – January 2026; support ongoing): built a coach's member website with online payments, intake forms and a guided workout player.</li>
+  <li>Designed its payment settlement to handle retries and races: the bank callback, a retry page, a 5-minute reconciler and an admin check all settle through one row-locked path; discount uses are reserved for 30 minutes under lock and released on refund.</li>
+  <li>Built a background video pipeline (FFmpeg, four resolutions and thumbnails) and a workout player that logs every set against a snapshot of the plan, so later edits never change a session in progress.</li>
+  <li><b>Callingo</b> (callingo.ir, August – October 2025): built an English-teaching platform: students buy lesson packages, admins assign teachers and schedule sessions, and lessons run on Google Meet.</li>
+  <li><b>Telegram program builder for a personal trainer</b> (March 2025 – June 2026, paid feature work; still in use): templates, supersets and branded PDF programs with exercise videos.</li>
+  <li>Laravel, Python, MariaDB, Docker.</li></ul></article>
+  <article class="role"><header><h3>Ava Communication Industries <span>— Software Lead, then System Engineer</span></h3><p class="when">Lead Apr 2023 – Dec 2024<br>Engineer Apr 2022 – Apr 2023</p></header>
+  <ul><li>Architected a network-management platform covering fault, configuration, performance, accounting and security management (FCAPS) for national fixed-line voice networks (softswitches, PBXs), handling over 1M call records a day.</li>
+  <li>Led a three-person team from design to operation, ran code reviews and mentored two interns.</li>
+  <li>Migrated the backend from PHP 5 to PHP 7.4 so it could move to a supported Yii release and get security updates again.</li>
+  <li>Wrote the platform's acceptance-test procedures from the customer's tender requirements and ran them with the customer.</li>
+  <li>Built alerting for network faults and APIs for third-party integrations.</li></ul></article>
+  <article class="role"><header><h3>Uoozet <span>— Software Developer</span></h3><p class="when">2019 – early 2022</p></header>
+  <ul><li>Extended and ran a video-sharing platform built on a licensed script (PlayTube): uploads, FFmpeg processing and transfer to file storage, user channels and new features.</li></ul></article>
+  <article class="role"><header><h3>Honar Omran <span>— Full-Stack Developer (Laravel), part-time</span></h3><p class="when">May 2019 – 2020</p></header>
+  <ul><li>Built and maintained client websites, including an e-commerce site for a construction-tools distributor.</li>
+  <li>Built two in-house products with two developers and a designer: a job marketplace and an immigration-services website.</li></ul></article>
+</div></section>
+<section class="cv"><p class="label">Skills</p><dl class="kv">
+  <dt>Backend</dt><dd>Python and FastAPI; PHP 8, Laravel and Yii; Node.js</dd>
+  <dt>Data</dt><dd>Postgres, MariaDB/MySQL, SQL Server, Redis, TimescaleDB</dd>
+  <dt>Operations</dt><dd>Docker, nginx, Linux, Git, CI/CD with GitHub Actions, queues and background workers</dd>
+  <dt>AI</dt><dd>LLM APIs for structured extraction, with cost tracking</dd></dl></section>
+<section class="cv"><p class="label">Education</p><dl class="kv">
+  <dt>2021 – 2024</dt><dd>MSc Information Technology Engineering (E-Commerce), Jahan Nama Rayanee Institute of Higher Education</dd>
+  <dt>2016 – 2021</dt><dd>BSc Applied Chemistry, K.N. Toosi University of Technology</dd></dl></section>
+<section class="cv"><p class="label">Languages</p><p>Persian (native) · English (professional working proficiency)</p></section></div><div class="view" data-view="contact" hidden>
+<section class="head">
+  <div><p class="label"><b>[</b> // 05 — Contact <b>]</b></p><h1>Contact</h1></div>
+  <div class="fig-wrap"><div class="fig" data-slot="ring"></div></div>
+</section>
+<section>
+  <a class="crow" href="mailto:m.khatirkoohi@gmail.com"><span class="label">// Email</span><span class="t">m.khatirkoohi@gmail.com</span><span class="ar">↗</span></a>
+  <a class="crow" href="https://github.com/khatirkoohi"><span class="label">// GitHub</span><span class="t">github.com/khatirkoohi</span><span class="ar">↗</span></a>
+  <a class="crow" href="https://linkedin.com/in/khatirkoohi"><span class="label">// LinkedIn</span><span class="t">linkedin.com/in/khatirkoohi</span><span class="ar">↗</span></a>
+</section></div></main>
+<footer class="foot"><div class="meta label"><span>© 2026 Mojtaba Khatirkoohi</span>
+<nav><a href="mailto:m.khatirkoohi@gmail.com">Email</a><a href="https://github.com/khatirkoohi">GitHub</a><a href="https://linkedin.com/in/khatirkoohi">LinkedIn</a><a href="#writing">RSS</a></nav></div>
+<div class="word" aria-hidden="true">Khatirkoohi</div></footer></div>
+<div class="proto">Prototype · one canvas stays alive, the pages change under it.<br><button id="theme" type="button">Light / dark</button></div>
+<script src="dots.js"></script><script src="morph.js"></script></body></html>

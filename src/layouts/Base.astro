@@ -1,4 +1,5 @@
 ---
+import "../styles/site.css";
 import { facts } from "../facts";
 
 interface Props {
@@ -13,6 +14,7 @@ const nav = [
   ["/cv/", "CV"],
   ["/contact/", "Contact"],
 ];
+const path = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
 <!doctype html>
@@ -20,6 +22,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{title === facts.name ? title : `${title} · ${facts.name}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
@@ -27,16 +30,36 @@ const nav = [
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body>
-    <header>
-      <nav aria-label="Main">
-        {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
-      </nav>
+    <div class="guides" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">M. {facts.name.split(" ").at(-1)}</a>
+        <nav class="nav" aria-label="Main">
+          {
+            nav.map(([href, label], i) => (
+              <a href={href} aria-current={path === href ? "page" : undefined}>
+                <span class="num">{String(i + 1).padStart(2, "0")}</span>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
     </header>
-    <main>
+    <main class="wrap">
       <slot />
     </main>
-    <footer>
-      <a href={`mailto:${facts.email}`}>Email</a> · <a href={facts.github}>GitHub</a> · <a href={facts.linkedin}>LinkedIn</a>
+    <footer class="site-footer wrap">
+      <div class="meta label">
+        <span>© {new Date().getFullYear()} {facts.name}</span>
+        <nav aria-label="Elsewhere">
+          <a href={`mailto:${facts.email}`}>Email</a>
+          <a href={facts.github}>GitHub</a>
+          <a href={facts.linkedin}>LinkedIn</a>
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </div>
+      <div class="wordmark" aria-hidden="true">{facts.name.split(" ").at(-1)}</div>
     </footer>
   </body>
 </html>

@@ -1,0 +1,96 @@
+/* Design tokens for direction "Signal" (design/README.md). Phone values apply below 760px. */
+:root {
+  --paper: #f4f3ef;
+  --ink: #111110;
+  --ink-2: #5e5d58;
+  --rule: #d8d6cf;
+  --guide: #e4e2dc;
+  --surface: #ecebe6;
+  --accent: #c93a0a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+  --s11: 192px;
+
+  --content: 1200px;
+  --gutter-min: 20px;
+  --wrap: min(var(--content), 100vw - 2 * var(--gutter-min));
+  --header-h: 72px;
+
+  /* Type: size / line-height. Display and page title scale between phone and desktop. */
+  --t-display: clamp(52px, 7.23vw, 104px);
+  --t-title: clamp(64px, 7.23vw, 104px);
+  --t-lede: 26px;
+  --t-index: 44px;
+  --t-contact: 48px;
+  --t-h2: 40px;
+  --t-post: 32px;
+  --t-cv-name: 32px;
+  --t-cv-role: 22px;
+  --t-bio: 20px;
+  --t-body: 18px;
+  --t-bullet: 17px;
+  --t-big: 72px;
+  --t-label: 12px;
+  --t-mono: 13px;
+  --t-mono-l: 15px;
+  --t-brand: 13px;
+  --t-wordmark: min(200px, var(--wrap) / 6.12);
+
+  --track-display: -0.045em;
+  --track-lede: -0.012em;
+  --track-index: -0.03em;
+  --track-contact: -0.035em;
+  --track-h2: -0.025em;
+  --track-post: -0.02em;
+  --track-label: 0.08em;
+  --track-mono: 0.01em;
+  --track-wordmark: -0.055em;
+
+  --hero-pad: var(--s9);
+  --section-pad: var(--s8);
+  --row-pad: 18px;
+}
+
+@media (max-width: 759px) {
+  :root {
+    --t-lede: 20px;
+    --t-index: 28px;
+    --t-contact: 22px;
+    --t-h2: 28px;
+    --t-post: 24px;
+    --t-bio: 17px;
+    --t-body: 17px;
+    --t-bullet: 16px;
+    --t-big: 56px;
+    --t-label: 11px;
+    --t-mono: 12px;
+    --t-mono-l: 13px;
+    --section-pad: var(--s7);
+    --hero-pad: var(--s7);
+    --row-pad: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e0e0d;
+    --ink: #ecebe6;
+    --ink-2: #9a9992;
+    --rule: #2e2e2b;
+    --guide: #1e1e1c;
+    --surface: #171716;
+    --accent: #ff6a2b;
+  }
+}

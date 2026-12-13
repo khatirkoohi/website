@@ -1,16 +1,62 @@
 ---
 import Base from "../layouts/Base.astro";
-import { facts } from "../facts";
+import Figure from "../components/Figure.astro";
+import { facts, cvPdf } from "../facts";
+
+const [first, ...rest] = facts.name.split(" ");
+const host = (url: string) => url.replace(/^https:\/\//, "");
+const links = [
+  { title: "GitHub", href: facts.github, detail: host(facts.github) },
+  { title: "LinkedIn", href: facts.linkedin, detail: host(facts.linkedin) },
+  { title: "Email", href: `mailto:${facts.email}`, detail: facts.email },
+];
 ---
 
 <Base title={facts.name}>
-  <h1>{facts.name}</h1>
-  <p>{facts.title}</p>
-  <p>{facts.sentence}</p>
-  <p>{facts.bio}</p>
-  <p>{facts.stack}</p>
-  <p>
-    <a href="/cv/">CV</a> · <a href={facts.github}>GitHub</a> · <a href={facts.linkedin}>LinkedIn</a> ·
-    <a href={`mailto:${facts.email}`}>Email</a>
-  </p>
+  <section class="hero hero-home">
+    <div>
+      <p class="label bracket">// {facts.title}</p>
+      <h1>{first}{" "}<br />{rest.join(" ")}</h1>
+      <p class="lede">{facts.sentence}</p>
+    </div>
+    <figure>
+      <Figure name="settle" />
+      <figcaption class="label caption">Fig. 01 — Events in, settled records out</figcaption>
+    </figure>
+  </section>
+
+  <section class="section split">
+    <div>
+      <h2 class="label bracket">// About</h2>
+      <p class="bio">{facts.bio}</p>
+    </div>
+    <div>
+      <h2 class="label bracket">// Stack</h2>
+      <ul class="stack">{facts.stack.split(" · ").map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="label bracket">// Start here</h2>
+    <ul class="rows">
+      <li class="row">
+        <span class="idx mono muted">// 01</span>
+        <span class="row-title"><a href="/cv/">CV</a></span>
+        <span class="detail mono muted">Read online · <a href={cvPdf}>Download PDF</a></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </li>
+      {
+        links.map((l, i) => (
+          <li class="row">
+            <span class="idx mono muted">// {String(i + 2).padStart(2, "0")}</span>
+            <span class="row-title">
+              <a href={l.href}>{l.title}</a>
+            </span>
+            <span class="detail mono muted">{l.detail}</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>

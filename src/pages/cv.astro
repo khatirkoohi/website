@@ -1,53 +1,108 @@
 ---
 import Base from "../layouts/Base.astro";
-import { facts } from "../facts";
+import Figure from "../components/Figure.astro";
+import { facts, cvPdf } from "../facts";
 import { cv } from "../cv";
 
 // cv.ts marks bold with **text**; the strings are our own, so set:html is safe here.
 const bold = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const host = (url: string) => url.replace(/^https:\/\//, "");
+const contacts = [
+  { href: `mailto:${facts.email}`, text: facts.email },
+  ...[facts.site, facts.github, facts.linkedin].map((u) => ({ href: u, text: host(u) })),
+];
 ---
 
 <Base title="CV">
-  <h1>{facts.name}</h1>
-  <p><strong>{facts.title}</strong></p>
-  <p>
-    <a href={`mailto:${facts.email}`}>{facts.email}</a> · <a href={facts.site}>{new URL(facts.site).host}</a> ·
-    <a href={facts.github}>{facts.github.replace("https://", "")}</a> ·
-    <a href={facts.linkedin}>{facts.linkedin.replace("https://", "")}</a>
-  </p>
+  <section class="cv-hero">
+    <p class="label bracket">// 04 — CV</p>
+    <div class="cv-top">
+      <h1>CV</h1>
+      <a class="button" href={cvPdf}>Download PDF <span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+    <Figure name="rule" />
+  </section>
 
-  <h2>Summary</h2>
-  <p>{cv.summary}</p>
+  <section class="section cv-section">
+    <h2 class="label">Profile</h2>
+    <div>
+      <p class="cv-name">{facts.name}</p>
+      <p>{facts.title}</p>
+      <p class="mono contact-line">
+        {
+          contacts.map((c, i) => (
+            <>
+              {i > 0 && " · "}
+              <a href={c.href}>{c.text}</a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+  </section>
 
-  <h2>Experience</h2>
-  {
-    cv.experience.map((role) => (
-      <section>
-        <h3>{role.heading}</h3>
-        <p>{role.dates}</p>
-        <ul>
-          {role.bullets.map((b) => (
-            <li set:html={bold(b)} />
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+  <section class="section cv-section">
+    <h2 class="label">Summary</h2>
+    <p class="bio">{cv.summary}</p>
+  </section>
 
-  <h2>Skills</h2>
-  <ul>
-    {
-      cv.skills.map((s) => (
-        <li>
-          <strong>{s.label}:</strong> {s.text}
-        </li>
-      ))
-    }
-  </ul>
+  <section class="section cv-section">
+    <h2 class="label">Experience</h2>
+    <div>
+      {
+        cv.experience.map((r) => (
+          <div class="role">
+            <div class="role-head">
+              <h3>
+                {r.company} <span>— {r.role}</span>
+              </h3>
+              <p class="mono">
+                {r.dates.split(" · ").map((d, _, all) => (
+                  <span class={all.length > 1 ? "nowrap" : undefined}>{d}</span>
+                ))}
+              </p>
+            </div>
+            <ul class="bullets">
+              {r.bullets.map((b) => (
+                <li set:html={bold(b)} />
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
 
-  <h2>Education</h2>
-  <ul>{cv.education.map((e) => <li set:html={bold(e)} />)}</ul>
+  <section class="section cv-section">
+    <h2 class="label">Skills</h2>
+    <dl class="pairs">
+      {
+        cv.skills.map((s) => (
+          <>
+            <dt class="mono">{s.label}</dt>
+            <dd>{s.text}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
 
-  <h2>Languages</h2>
-  <p>{cv.languages}</p>
+  <section class="section cv-section">
+    <h2 class="label">Education</h2>
+    <dl class="pairs">
+      {
+        cv.education.map((e) => (
+          <>
+            <dt class="mono">{e.dates}</dt>
+            <dd>{e.text}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section cv-section">
+    <h2 class="label">Languages</h2>
+    <p class="bio">{cv.languages}</p>
+  </section>
 </Base>

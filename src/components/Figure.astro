@@ -1,0 +1,27 @@
+---
+// A figure slot with a static image of its dot figure, light or dark by colour scheme.
+// Shapes with a different box on phone (settle, rule) also have -phone images.
+interface Props {
+  name: "settle" | "fault" | "lines" | "rule" | "ring";
+}
+const { name } = Astro.props;
+const phone = name === "settle" || name === "rule";
+const size = { settle: [480, 480], rule: [1200, 72] }[name as string] ?? [480, 360];
+const src = (variant: string, theme: string) => `/figures/${name}${variant}-${theme}.png`;
+const phoneMq = "(max-width: 759px)";
+---
+
+<div class="slot" data-slot={name}>
+  <picture>
+    {
+      phone && (
+        <>
+          <source media={`${phoneMq} and (prefers-color-scheme: dark)`} srcset={src("-phone", "dark")} />
+          <source media={phoneMq} srcset={src("-phone", "light")} />
+        </>
+      )
+    }
+    <source media="(prefers-color-scheme: dark)" srcset={src("", "dark")} />
+    <img src={src("", "light")} alt="" width={size[0]} height={size[1]} decoding="async" />
+  </picture>
+</div>

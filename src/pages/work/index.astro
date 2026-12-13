@@ -1,14 +1,27 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Figure from "../../components/Figure.astro";
+import { facts } from "../../facts";
 
 const projects = await getCollection("projects", ({ data }) => !data.draft);
 ---
 
 <Base title="Work">
-  <h1>Work</h1>
+  <section class="hero">
+    <div>
+      <p class="label bracket">// 02 — Work</p>
+      <h1>Work</h1>
+    </div>
+    <Figure name="fault" />
+  </section>
   {
-    projects.length > 0 && (
+    projects.length === 0 ? (
+      <div class="placeholder">
+        <p class="label status">In progress</p>
+        <p class="lede">{facts.workPlaceholder}</p>
+      </div>
+    ) : (
       <ul>
         {projects.map((p) => (
           <li>

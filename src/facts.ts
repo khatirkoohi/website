@@ -10,4 +10,10 @@ export const facts = {
   github: "https://github.com/khatirkoohi",
   linkedin: "https://linkedin.com/in/khatirkoohi",
   site: "https://khatirkoohi.com",
+  workPlaceholder:
+    "First public project: a test harness that feeds a stream pipeline faulty events, kills its workers mid-run and checks the results. Code and results in January.",
+  writingPlaceholder: "The first post comes in January: what the test harness found.",
 };
+
+// Path of the CV PDF in public/.
+export const cvPdf = `/${facts.name.replaceAll(" ", "-")}-CV.pdf`;
