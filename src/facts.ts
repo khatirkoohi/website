@@ -11,8 +11,8 @@ export const facts = {
   linkedin: "https://linkedin.com/in/khatirkoohi",
   site: "https://khatirkoohi.com",
   workPlaceholder:
-    "First public project: a test harness that feeds a stream pipeline faulty events, kills its workers mid-run and checks the results. Code and results in January.",
-  writingPlaceholder: "The first post comes in January: what the test harness found.",
+    "First public project: an open test set that checks when a support bot should answer, refuse, hand over to a person or ask to clarify, and how often it gets that right every time. Code and results in January.",
+  writingPlaceholder: "The first post comes in January: what the test set found.",
 };
 
 // Path of the CV PDF in public/.
