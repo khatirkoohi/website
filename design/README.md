@@ -15,7 +15,7 @@ Personal site of Mojtaba Khatirkoohi. Plain, technical, mostly text. Light theme
 
 The grey boxes that say "Mockup only" on Work and Writing are notes for the build, not part of the site. `NN,NNN` and the bracketed method on the project card are placeholders: real values come from the claim ledger when the project ships.
 
-`motion/` holds the working reference prototype for the 3D dot field (`field3d.js`) and `reference.html`, the five pages with the live morph.
+`motion/` holds the reference prototypes: `field-v3.js` (the dust objects, the current engine's source) and the earlier `field3d.js` with `reference.html`.
 
 ## Colour
 
@@ -69,34 +69,42 @@ Steps (px): **4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192** (`--s1` … `--s11`).
 - Index rows: 18 px vertical padding (16 on phone), hairline between; columns 80 px index / title / detail / 40 px arrow.
 - Footer: 96 px above; meta row 24 px padding; wordmark 48 px below the meta row.
 
-## Figures (the dots)
+## Figures (the dust objects)
 
-One field of **16,000 round dots** (7,000 on screens under 760 px wide or with 4 CPU cores or fewer; 2,500 square dots where WebGL2 is missing). Each page's figure is a **living 3D object**: a function of particle index and time, rotated and seen in perspective (focal length 900 px). Dots are about 2 px (1.9 on small screens), scaled by depth; alpha fades with depth (×0.25 to ×1); accent dots are 1.9× larger. Light theme: ink on paper; dark: additive glow. Each page has one figure in a fixed box; the object may reach a little past the box.
+Each page shows one **still 3D object made of fine dust**, lit from the rim: bright at the silhouette, faint in the middle, with a little loose dust around it. One field of **60,000 round dots** (26,000 on screens under 760 px wide; 3,000 square dots where WebGL2 is missing). Dots are 1.35 px (1.45 on small screens), scaled by perspective (focal length 900 px) and by a per-dot factor of 0.75 to 1.25; accent dots are 1.8× larger. Alpha = the object's alpha × rim light × depth (0.3 to 1), times a gain of 0.62 on light and 0.42 on dark (dark blends additively). Rim light: 0.08 + 0.92 × max((1 − |n.z|)², 0.45 × |n · L|) with the light direction L = −(0.45, 0.62, 0.64), normalised; loose dust and haze have no normal and are not shaded.
 
-| Page | Shape | Box | Meaning |
-|---|---|---|---|
-| Home | `settle`, **vortex to lattice**: a spinning vortex swallows scattered events, a thin stream carries them out, and they settle into a slowly turning block of records with a write-wave running through it | 5 cols, square (4:3 on phone) | Events in, settled records out: the one sentence |
-| Work | `fault`, **fault lattice**: a turning lattice of records; a fault plane sweeps through and throws accent events out of place, and one worker's layer drops away, fades and climbs back in | 4:3 | Faulty events and a killed worker, self-healing: the harness |
-| Writing | `lines`, **turning book**: an open book of dotted lines; one page keeps turning, its far edge lagging like paper | 4:3 | Text |
-| CV | `rule`, **double helix**: a turning double helix across the page with four accent rungs | full width × 72 px (48 on phone) | A divider; four roles |
-| Contact | `ring`, **linked rings**: two linked rings (a Hopf link) with dots flowing round them and one bright message travelling | 4:3 | A connection |
+| Object | Built from | Page | Box | Label (top right) |
+|---|---|---|---|---|
+| `silk`: two sheets of cloth folding through each other, partly drawn as fine lines | maths | Home | 5 cols, square (4:3 on phone) | `SILK / CLOTH` |
+| `torus`: a torus pushed in and out by noise, seen steeply, grainy like a scan | maths | Work | 4:3 | `TORUS / SCAN` |
+| `sphere`: a sphere of dust lit from behind its edge, with a faint haze inside | maths | Writing | 4:3 | `SPHERE / DUST` |
+| `strip`: a long strip of cloth twisting along the page, with four accent marks | maths | CV | full width × 72 px (48 on phone) | `[ FIG. 04 ] STRIP` |
+| `halo`: a ring of dust at a steep angle, a fainter outer ring, haze across the disc | maths | Contact | 4:3 | `HALO / RING` |
+| `bloom` (`obj/silk-a.webp`), `ribbons`, `shell` (`obj/shell-a.webp`), `petals` | picture | none by default; any slot can name one | | `BLOOM / CLOTH`, `RIBBONS / FIVE BANDS`, `SHELL / SPIRAL`, `PETALS / CLUSTER` |
+
+**Picture objects** sample a render of dust on black: each dot lands on a pixel in proportion to its brightness (luminance^1.5 above 0.06), takes its alpha from that brightness and a depth from it too (brighter is nearer, plus a gentle dome). They spin 0.35 rad while settling instead of 1.1. The pictures live in `public/obj/`; the build worker fetches one only when a slot names it. If a picture can't be loaded, the object falls back to the dust sphere.
+
+**Licence:** the pictures in `public/obj/` (and their sources in `design/motion/obj/`, kept out of git) were made with Recraft on a paid plan. They are owned by the site's owner and may be used commercially, including on the live site.
+
+**Labels around each figure** (HTML in `src/components/Figure.astro`, `aria-hidden`, so they show without JavaScript): corner ticks, a dashed line through the middle, `[ FIG. 0n ]` top left, the object's name top right, the dot count bottom left (`N 60,000`; `N —` without JavaScript) and a live yaw/pitch readout bottom right (`YAW 0.0° · PITCH 0.0°` without JavaScript). Geist Mono 10 px uppercase in `--ink-2`, the box 14 px outside the slot; on phones 9 px and 8 px. The CV strip shows only its title and the readout, above and below the band. The header shows `UTC hh:mm:ss` after the brand, updated each second (`UTC --:--:--` without JavaScript), hidden on phones; no city, as the site shows no location.
 
 ## Motion: how the morph stays seamless
 
-The figures are alive all the time they are on screen; between pages one field of dots morphs from one object to the next.
+The objects are still at rest; they move only when a page changes or the pointer moves.
 
-1. **One WebGL2 canvas for the whole site.** A single `<canvas>` fixed behind the content (`aria-hidden`, `pointer-events: none`), kept alive across page loads with Astro's `<ClientRouter />` and `transition:persist`. Code: `src/scripts/field3d.ts` (engine), `src/scripts/shapes3d.ts` (shapes), `src/scripts/field3d.worker.ts` (shape evaluation off the main thread). Reference prototype: `design/motion/field3d.js` with `reference.html`.
-2. **Same particles, index-matched.** Particle *i* of one shape flies to particle *i* of the next. No dots appear or vanish in a morph.
-3. **Each page only names a slot.** `<div data-slot="fault">` marks where the figure belongs. After each navigation (`astro:after-swap`) the engine retargets to the new slot. A Web Worker evaluates the shape every frame relative to the slot; the main thread adds the slot's current screen position, so the figure scrolls with the page and refits on resize. A page without a slot fades the dots out where they are.
-4. **Interruptible.** At each retarget every dot starts from where it is shown at that moment, mid-flight and swirl included, so clicking again mid-morph never makes a dot jump.
-5. **Timing.** 1.5 s per dot, cubic in-out. Each dot starts after a delay of 0–0.55 s by its target's x position plus up to 0.25 s of random, so the change sweeps left to right. Mid-flight the dots swirl like dust (up to about 190 px, peaking halfway). Accent colour switches on at 60% of the flight.
+1. **One WebGL2 canvas for the whole site,** fixed behind the content (`aria-hidden`, `pointer-events: none`), kept alive across page loads with Astro's `<ClientRouter />` and `transition:persist`. Code: `src/scripts/dust/field.ts` (engine and shaders), `src/scripts/dust/core.ts` (objects, constants and `shown()`, shared with `scripts/`), `src/scripts/dust/build.worker.ts`. Reference prototype: `design/motion/field-v3.js`.
+2. **The GPU does the per-frame work:** rotate, project, light, morph, swirl and pointer push all happen in the vertex shader. The CPU only builds each object once and, at a page change, takes the snapshot.
+3. **Building objects:** in a Web Worker, once per slot name and rounded slot size, cached (at most 6). If the worker fails, objects are built on the main thread. While the next object is being built, the dots stay where they are.
+4. **Interruptible.** At a page change, `shown()` (the same maths as the vertex shader) works out where every dot is drawn at that moment, mid-flight and swirl included, and the morph starts from there.
+5. **Timing.** 1.6 s per dot, cubic in-out. Each dot starts after a delay of 0–0.6 s by its target's x position plus up to 0.25 s of random, so the change sweeps left to right. Mid-flight the dots swirl (up to about 160 px, peaking halfway). While it settles the object turns through 1.1 rad of yaw (0.35 for picture objects) back to rest. Accent colour switches on at 60% of the flight.
 6. **The rest of the page** crossfades in 0.5 s (opacity plus 8 px rise) through the router's view transition.
-7. **First load:** the dots start as one thin, invisible line through the figure's box and open into the object.
-8. **Pointer:** dots within about 85 px of the pointer move away (up to 34 px) and grow a little. Mouse and pen on hover; touch only while a finger moves.
-9. **Loop:** runs while a morph is running or the slot is on screen; stops when the slot is off screen or the tab is hidden, and starts again on scroll, pointer move or tab return.
-10. **No JavaScript:** the router falls back to normal links; each slot shows a still of its shape at t = 3 (`<noscript>` image, `npm run figures`, drawn with the engine's projection, dot size and alpha).
-11. **Reduced motion** (`prefers-reduced-motion: reduce`): time frozen at t = 3, no swirl, no idle motion, no pointer effect; dots jump to the new shape; no crossfade.
-12. **Cost:** device pixel ratio capped at 2; no allocations in the frame loop (scratch arrays). Main thread about 1 ms per frame settled and 3–5 ms during a morph at 16,000 dots (Edge, integrated GPU); the GPU draws one point list.
+7. **First load:** the dots start as one thin, invisible line through the slot and open into the object.
+8. **Rest:** no `requestAnimationFrame` while nothing changes. A scroll or resize draws one frame; a resize rebuilds the object only if the slot's rounded size changed.
+9. **Pointer (mouse only):** dots within about 70 px move away (up to 22 px), and the object leans toward the pointer while it is within 80 px of the slot (up to about 14° of yaw and 10° of pitch).
+10. **A page without a slot** fades the canvas out in 0.5 s, so the dots fade in place; the next page's dots fade back in as they fly.
+11. **No JavaScript:** the router falls back to normal links; each slot shows a still of its maths object at rest (`<noscript>` image, `npm run figures`, drawn with the engine's `shown()`, dot size, gain and rim light).
+12. **Reduced motion** (`prefers-reduced-motion: reduce`): no morph (dots jump), no spin, no tilt, no push, no crossfade.
+13. **Cost:** device pixel ratio capped at 2. The main thread spends well under 1 ms per frame during a morph at 60,000 dots (Edge, integrated GPU); the snapshot at a page change takes a few tens of ms.
 
 ## Do not
 

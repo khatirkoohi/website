@@ -1,12 +1,12 @@
 ---
-// The one canvas behind every page. transition:persist keeps it (and its particles) alive across navigations.
+// The one canvas behind every page. transition:persist keeps it (and its dots) alive across navigations.
 ---
 
 <canvas id="dots" aria-hidden="true" transition:persist></canvas>
 
 <script>
-  import { startField } from "../scripts/field3d";
+  import { startDust } from "../scripts/dust/field";
 
   const cv = document.getElementById("dots");
-  if (cv instanceof HTMLCanvasElement) startField(cv);
+  if (cv instanceof HTMLCanvasElement) startDust(cv);
 </script>

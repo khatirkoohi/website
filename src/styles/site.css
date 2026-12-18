@@ -94,6 +94,7 @@ footer {
   height: 100%;
   pointer-events: none;
   view-transition-name: dots;
+  transition: opacity 0.5s ease; /* a page without a figure fades the dots out */
 }
 ::view-transition-group(dots),
 ::view-transition-new(dots) {
@@ -112,6 +113,9 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #dots {
+    transition: none;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -229,32 +233,73 @@ footer {
   line-height: 1.32;
   letter-spacing: var(--track-lede);
 }
-/* The caption sits in the hero's bottom padding, so it doesn't change the hero's height. */
-.hero-home figure {
+/* Figure slots: the dust field draws each page's object here; without JavaScript a still image shows. */
+.fig-wrap {
   position: relative;
 }
-.caption {
-  position: absolute;
-  top: 100%;
-  margin-top: var(--s4);
-}
-
-/* Figure slots: each holds a static image of its dot figure. */
 .slot {
   width: 100%;
   aspect-ratio: 4 / 3;
 }
-.slot[data-slot="settle"] {
+.slot[data-slot="silk"] {
   aspect-ratio: 1;
 }
-.slot[data-slot="rule"] {
+.slot[data-slot="strip"] {
   aspect-ratio: auto;
   height: 72px;
+}
+.band-wrap {
   margin-top: var(--s6);
 }
 .slot img {
   width: 100%;
   height: 100%;
+}
+
+/* Labels around a figure: corner ticks, a dashed line through the middle, four mono readouts. */
+.hud {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.hud .c {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--ink-2);
+}
+.hud .c.tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.hud .c.tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.hud .c.bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.hud .c.br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+.hud .x {
+  position: absolute;
+  left: -24px;
+  right: -24px;
+  top: 50%;
+  border-top: 1px dashed var(--guide);
+}
+.hud .h {
+  position: absolute;
+  white-space: pre;
+}
+.hud .h.tl { top: 16px; left: 16px; }
+.hud .h.tr { top: 16px; right: 16px; }
+.hud .h.bl { bottom: 16px; left: 16px; }
+.hud .h.br { bottom: 16px; right: 16px; }
+.band-wrap .hud { inset: -18px 0; }
+.band-wrap .hud .h.tl { top: 0; left: 0; }
+.band-wrap .hud .h.br { bottom: 0; right: 0; }
+
+/* Header clock (UTC) */
+.utc {
+  margin-left: var(--s5);
+  margin-right: auto;
 }
 
 /* Sections */
@@ -736,21 +781,31 @@ footer {
   .hero {
     padding-bottom: var(--s6);
   }
-  .hero .slot {
+  .hero .fig-wrap {
     margin-top: var(--s6);
   }
-  .hero-home .slot {
+  .hero-home .fig-wrap {
     margin-top: var(--s7);
   }
-  .caption {
-    position: static;
-  }
-  .slot[data-slot="settle"] {
+  .slot[data-slot="silk"] {
     aspect-ratio: 4 / 3;
   }
-  .slot[data-slot="rule"] {
+  .slot[data-slot="strip"] {
     height: 48px;
+  }
+  .band-wrap {
     margin-top: var(--s5);
+  }
+  .hud {
+    inset: -8px;
+    font-size: 9px;
+  }
+  .hud .x {
+    left: 0;
+    right: 0;
+  }
+  .utc {
+    display: none;
   }
   .split > * + * {
     margin-top: var(--s5);
@@ -868,7 +923,7 @@ footer {
   .guides,
   #dots,
   .cv-hero,
-  .slot {
+  .fig-wrap {
     display: none !important;
   }
   .wrap {

@@ -1,7 +1,7 @@
-// Renders each 3D dot figure at t = 3 to public/figures/<name>[-phone]-<theme>.png at 2x (transparent),
-// for the <noscript> images in src/components/Figure.astro.
+// Renders each maths dust object at rest to public/figures/<name>[-phone]-<theme>.png at 2x (transparent),
+// for the <noscript> images in src/components/Figure.astro. Images for names no longer drawn are removed.
 import { chromium } from "playwright-core";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { points, drawDots } from "./dots-still.mjs";
 
@@ -9,13 +9,13 @@ const out = fileURLToPath(new URL("../public/figures/", import.meta.url));
 
 // Box sizes in CSS px: desktop column is 5/12 of 1200 minus the gap (480); phone content is 390 - 2 x 20.
 const figures = [
-  ["settle", 480, 480],
-  ["settle-phone", 350, 263],
-  ["fault", 480, 360],
-  ["lines", 480, 360],
-  ["ring", 480, 360],
-  ["rule", 1200, 72],
-  ["rule-phone", 350, 48],
+  ["silk", 480, 480],
+  ["silk-phone", 350, 263],
+  ["torus", 480, 360],
+  ["sphere", 480, 360],
+  ["halo", 480, 360],
+  ["strip", 1200, 72],
+  ["strip-phone", 350, 48],
 ];
 // Same values as --ink and --accent in src/styles/tokens.css.
 const themes = {
@@ -24,6 +24,8 @@ const themes = {
 };
 
 await mkdir(out, { recursive: true });
+const keep = new Set(figures.flatMap(([file]) => [`${file}-light.png`, `${file}-dark.png`]));
+for (const f of await readdir(out)) if (f.endsWith(".png") && !keep.has(f)) await rm(out + f);
 // shortcut: uses the installed Edge instead of a downloaded Chromium; set PW_CHANNEL=chrome (or install Chromium) on other machines.
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msedge" });
 const page = await browser.newPage();

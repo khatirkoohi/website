@@ -1,4 +1,4 @@
-// Renders the link-preview image public/og.png (1200x630): name, title and the one sentence on paper, with the settle figure.
+// Renders the link-preview image public/og.png (1200x630): name, title and the one sentence on paper, with the silk dust object at rest.
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,10 +40,10 @@ const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msed
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
-// the settle figure at t = 3, as on the home page
+// the silk object at rest, as on the home page
 await page.evaluate(
   ([draw, args]) => new Function(`return ${draw}`)()({ ...args, canvas: document.querySelector("canvas") }),
-  [drawDots.toString(), { pts: points("settle", 400, 400, false), w: 400, h: 400, dpr: 1, ink: "#111110", accent: "#c93a0a", dark: false }],
+  [drawDots.toString(), { pts: points("silk", 400, 400, false), w: 400, h: 400, dpr: 1, ink: "#111110", accent: "#c93a0a", dark: false }],
 );
 await page.screenshot({ path: path("../public/og.png") });
 await browser.close();

@@ -59,6 +59,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/">M. {facts.name.split(" ").at(-1)}</a>
+        <span class="label utc" data-read="utc" aria-hidden="true">UTC --:--:--</span>
         <nav class="nav" aria-label="Main">
           {
             nav.map(([href, label], i) => (
@@ -87,5 +88,15 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
       <div class="wordmark" aria-hidden="true">{facts.name.split(" ").at(-1)}</div>
     </footer>
     <Fragment set:html="<!--/email_off-->" />
+    <script>
+      // Header clock: UTC time, updated each second.
+      const tick = () => {
+        const el = document.querySelector("[data-read=utc]");
+        if (el) el.textContent = `UTC ${new Date().toISOString().slice(11, 19)}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+      document.addEventListener("astro:after-swap", tick);
+    </script>
   </body>
 </html>

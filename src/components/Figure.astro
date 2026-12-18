@@ -1,29 +1,73 @@
 ---
-// A figure slot. With JavaScript the 3D dot field draws its shape here; without, a still of the shape at t = 3 shows (light or dark).
-// Shapes with a different box on phone (settle, rule) also have -phone images.
+// A figure slot with its labels. With JavaScript the dust field draws the object here and fills the dot count and
+// the yaw/pitch readout; without, a still of the object at rest shows (light or dark) and the readouts keep their
+// placeholders. Objects with a different box on phone (silk, strip) also have -phone stills. Picture objects have no still.
+import { MATHS, type ObjName } from "../scripts/dust/core";
+
 interface Props {
-  name: "settle" | "fault" | "lines" | "rule" | "ring";
+  name: ObjName;
 }
 const { name } = Astro.props;
-const phone = name === "settle" || name === "rule";
-const size = { settle: [480, 480], rule: [1200, 72] }[name as string] ?? [480, 360];
+const LABELS: Record<ObjName, [fig: string, title: string]> = {
+  silk: ["01", "SILK / CLOTH"],
+  torus: ["02", "TORUS / SCAN"],
+  sphere: ["03", "SPHERE / DUST"],
+  strip: ["04", "STRIP"],
+  halo: ["05", "HALO / RING"],
+  bloom: ["01", "BLOOM / CLOTH"],
+  ribbons: ["02", "RIBBONS / FIVE BANDS"],
+  shell: ["03", "SHELL / SPIRAL"],
+  petals: ["05", "PETALS / CLUSTER"],
+};
+const [fig, title] = LABELS[name];
+const band = name === "strip";
+const still = (MATHS as readonly string[]).includes(name);
+const phone = name === "silk" || name === "strip";
+const size = { silk: [480, 480], strip: [1200, 72] }[name as string] ?? [480, 360];
 const src = (variant: string, theme: string) => `/figures/${name}${variant}-${theme}.png`;
 const phoneMq = "(max-width: 759px)";
+const rot = "YAW 0.0° · PITCH 0.0°";
 ---
 
-<div class="slot" data-slot={name}>
-  <noscript>
-    <picture>
+<div class:list={["fig-wrap", { "band-wrap": band }]}>
+  <div class="slot" data-slot={name}>
     {
-      phone && (
+      still && (
+        <noscript>
+          <picture>
+            {phone && (
+              <>
+                <source media={`${phoneMq} and (prefers-color-scheme: dark)`} srcset={src("-phone", "dark")} />
+                <source media={phoneMq} srcset={src("-phone", "light")} />
+              </>
+            )}
+            <source media="(prefers-color-scheme: dark)" srcset={src("", "dark")} />
+            <img src={src("", "light")} alt="" width={size[0]} height={size[1]} decoding="async" />
+          </picture>
+        </noscript>
+      )
+    }
+  </div>
+  <div class="hud" aria-hidden="true">
+    {
+      band ? (
         <>
-          <source media={`${phoneMq} and (prefers-color-scheme: dark)`} srcset={src("-phone", "dark")} />
-          <source media={phoneMq} srcset={src("-phone", "light")} />
+          <span class="h tl">[ FIG. {fig} ] {title}</span>
+          <span class="h br" data-read="rot">{rot}</span>
+        </>
+      ) : (
+        <>
+          <i class="c tl" />
+          <i class="c tr" />
+          <i class="c bl" />
+          <i class="c br" />
+          <i class="x" />
+          <span class="h tl">[ FIG. {fig} ]</span>
+          <span class="h tr">{title}</span>
+          <span class="h bl" data-read="n">N —</span>
+          <span class="h br" data-read="rot">{rot}</span>
         </>
       )
     }
-    <source media="(prefers-color-scheme: dark)" srcset={src("", "dark")} />
-    <img src={src("", "light")} alt="" width={size[0]} height={size[1]} decoding="async" />
-    </picture>
-  </noscript>
+  </div>
 </div>
