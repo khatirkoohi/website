@@ -1,8 +1,14 @@
 ---
 // The one canvas behind every page. transition:persist keeps it (and its dots) alive across navigations.
+// data-prebuild lists every page's object and box ("name:box"), so the field can build them ahead of time.
+import { FIGURES } from "../figures";
+
+const prebuild = Object.values(FIGURES)
+  .map((f) => `${f.name}:${f.box}`)
+  .join(" ");
 ---
 
-<canvas id="dots" aria-hidden="true" transition:persist></canvas>
+<canvas id="dots" aria-hidden="true" data-prebuild={prebuild} transition:persist></canvas>
 
 <script>
   import { startDust } from "../scripts/dust/field";

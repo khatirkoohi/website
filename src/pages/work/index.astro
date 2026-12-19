@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Figure from "../../components/Figure.astro";
+import { FIGURES } from "../../figures";
 import { facts } from "../../facts";
 import { projects as published, isExternal } from "../../lib/content";
 
@@ -13,7 +14,7 @@ const projects = await published();
       <p class="label bracket">// 02 — Work</p>
       <h1>Work</h1>
     </div>
-    <Figure name="ribbons" />
+    <Figure name={FIGURES.work.name} />
   </section>
   {
     projects.length === 0 ? (

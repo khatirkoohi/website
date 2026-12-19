@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Figure from "../components/Figure.astro";
+import { FIGURES } from "../figures";
 import { facts, cvPdf } from "../facts";
 import { cv } from "../cv";
 
@@ -20,7 +21,7 @@ const contacts = [
       <h1>CV</h1>
       <a class="button" href={cvPdf}>Download PDF <span class="arrow" aria-hidden="true">↓</span></a>
     </div>
-    <Figure name="strip" />
+    <Figure name={FIGURES.cv.name} />
   </section>
 
   <section class="section cv-section">

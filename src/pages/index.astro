@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Figure from "../components/Figure.astro";
+import { FIGURES } from "../figures";
 import { facts, cvPdf } from "../facts";
 
 const [first, ...rest] = facts.name.split(" ");
@@ -19,7 +20,7 @@ const links = [
       <h1>{first}{" "}<br />{rest.join(" ")}</h1>
       <p class="lede">{facts.sentence}</p>
     </div>
-    <Figure name="bloom" />
+    <Figure name={FIGURES.home.name} />
   </section>
 
   <section class="section split">

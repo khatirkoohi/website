@@ -4,7 +4,7 @@
 // CPU works out where every dot is shown at that moment, so a morph can be interrupted mid-way. At rest no frames
 // are drawn. Without WebGL2 a 2D canvas draws fewer, square dots with the same maths.
 import {
-  analysePicture, buildObject, DUR, ease, fieldSize, fillMeta, GAIN_DARK, GAIN_LIGHT, isObjName, LD, makeRandoms,
+  analysePicture, buildObject, DUR, ease, fieldSize, fillMeta, GAIN_DARK, GAIN_LIGHT, isObjName, JITTER, LD, makeRandoms,
   PICTURE_SIZE, PICTURES, shown, SPIN, SPREAD, dotSize, type Obj, type ObjName, type Picture, type Uniforms,
 } from "./core";
 
@@ -15,7 +15,7 @@ const VS = `#version 300 es
 in vec3 aLocal; in vec3 aNormal; in vec4 aFrom; in vec4 aMeta; in vec4 aRnd;
 uniform vec2 uRes; uniform float uDpr; uniform vec4 uSlot; uniform vec2 uRot; uniform float uT; uniform float uNow; uniform float uSize; uniform vec3 uMouse; uniform vec3 uLD;
 out float vA; out float vAcc;
-float ease(float k) { return k < 0.5 ? 4.0 * k * k * k : 1.0 - pow(-2.0 * k + 2.0, 3.0) / 2.0; }
+float ease(float k) { float u = 1.0 - k; return 1.0 - u * u * u; }
 vec3 rot(vec3 v, float cy, float sy, float cp, float sp) { v = vec3(v.x * cy + v.z * sy, v.y, -v.x * sy + v.z * cy); return vec3(v.x, v.y * cp - v.z * sp, v.y * sp + v.z * cp); }
 void main() {
   float cy = cos(uRot.x), sy = sin(uRot.x), cp = cos(uRot.y), sp = sin(uRot.y);
@@ -134,6 +134,43 @@ export function startDust(cv: HTMLCanvasElement) {
       building.set(key, p);
     }
     return p;
+  }
+
+  // ---- background builds: once the first page has settled, build the other pages' objects one at a time ----
+  type Box = "home" | "fig" | "band";
+  const isBox = (b: string): b is Box => b === "home" || b === "fig" || b === "band";
+  const ahead: [ObjName, Box][] = [];
+  for (const item of (cv.dataset.prebuild ?? "").split(" ")) {
+    const [n, b] = item.split(":");
+    if (isObjName(n) && b && isBox(b)) ahead.push([n, b]);
+  }
+  const boxOf = (el: HTMLElement): Box => (el.closest(".band-wrap") ? "band" : el.closest(".hero-home") ? "home" : "fig");
+  // Size of a box on the page that has it: measured if the current page has the same kind of box, else from the layout.
+  // shortcut: the layout rule copies the CSS (hero grid 7fr/5fr with a 48 px gap, 4:3 boxes, Home square on desktop,
+  // band 72 px tall, 48 on phone); if the CSS changes, a missed size is simply built on demand.
+  function boxSize(box: Box): [number, number] {
+    if (slot && boxOf(slot) === box) {
+      const r = slot.getBoundingClientRect();
+      return [r.width, r.height];
+    }
+    const phone = innerWidth < 760, wrap = document.querySelector("main")?.getBoundingClientRect().width ?? innerWidth;
+    if (box === "band") return [wrap, phone ? 48 : 72];
+    const w = phone ? wrap : ((wrap - 48) * 5) / 12;
+    return [w, box === "home" && !phone ? w : w * 0.75];
+  }
+  let builtAhead = false;
+  function buildAhead() {
+    if (builtAhead || !worker) return; // only off the main thread
+    builtAhead = true;
+    const run = async () => {
+      for (const [name, box] of ahead) {
+        const [w, h] = boxSize(box);
+        const got = getObj(name, w, h);
+        if (got instanceof Promise) await got;
+      }
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(() => void run());
+    else setTimeout(() => void run(), 200);
   }
 
   // ---- GPU ----
@@ -274,7 +311,7 @@ export function startDust(cv: HTMLCanvasElement) {
     tilt.x += (tilt.tx - tilt.x) * 0.1;
     tilt.y += (tilt.ty - tilt.y) * 0.1;
     const tilting = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 1e-4;
-    const g = Math.min(1, Math.max(0, (now - t0) / (DUR + SPREAD + 0.25)));
+    const g = Math.min(1, Math.max(0, (now - t0) / (DUR + SPREAD + JITTER))); // 1 once the last dot has landed
     U.cx = r.left + r.width / 2;
     U.cy = r.top + r.height / 2;
     U.w = r.width;
@@ -287,6 +324,7 @@ export function startDust(cv: HTMLCanvasElement) {
     const rot = `YAW ${deg(U.yaw)}° · PITCH ${deg(U.pitch)}°`;
     document.querySelectorAll("[data-read=rot]").forEach((el) => (el.textContent = rot));
     if (!document.hidden && (g < 1 || tilting)) kick(); // at rest: stop
+    if (g >= 1) buildAhead();
   }
   function kick() {
     if (!raf) raf = requestAnimationFrame(frame);

@@ -5,7 +5,8 @@
 
 export const F = 900; // perspective focal length in px
 export const DUR = 1.6; // seconds per dot in a morph
-export const SPREAD = 0.6; // max start delay by target x (s)
+export const SPREAD = 0.25; // max start delay by target x (s)
+export const JITTER = 0.1; // max extra random start delay (s)
 export const SPIN = 1.1; // yaw (rad) an object turns through while it settles
 export const PICTURE_SPIN = 0.35; // the same for objects built from pictures
 export const GAIN_LIGHT = 0.62;
@@ -16,7 +17,8 @@ export const LD = (() => {
 })(); // light direction
 export const dotSize = (small: boolean) => (small ? 1.45 : 1.35);
 export const fieldSize = (webgl2: boolean, small: boolean) => (webgl2 ? (small ? 26000 : 60000) : 3000);
-export const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+// cubic ease-out: a dot leaves at full speed and lands softly
+export const ease = (k: number) => 1 - (1 - k) * (1 - k) * (1 - k);
 
 const TAU = Math.PI * 2;
 export function rng(seed: number) {
@@ -234,7 +236,7 @@ export function fillMeta(obj: Obj, R: Float32Array, w: number, meta: Float32Arra
     meta[i * 4] = obj.M[i * 2];
     meta[i * 4 + 1] = obj.M[i * 2 + 1];
     meta[i * 4 + 2] = 0.75 + 0.5 * R[i * 4 + 3];
-    meta[i * 4 + 3] = Math.min(1, Math.max(0, (obj.P[i * 3] + w / 2) / w)) * SPREAD + R[i * 4] * 0.25;
+    meta[i * 4 + 3] = Math.min(1, Math.max(0, (obj.P[i * 3] + w / 2) / w)) * SPREAD + R[i * 4] * JITTER;
   }
 }
 
