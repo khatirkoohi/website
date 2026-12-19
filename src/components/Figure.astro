@@ -1,8 +1,9 @@
 ---
 // A figure slot with its labels. With JavaScript the dust field draws the object here and fills the dot count and
 // the yaw/pitch readout; without, a still of the object at rest shows (light or dark) and the readouts keep their
-// placeholders. Objects with a different box on phone (silk, strip) also have -phone stills. Picture objects have no still.
-import { MATHS, type ObjName } from "../scripts/dust/core";
+// placeholders. Stills exist for the objects the pages use (npm run figures); the Home and CV boxes change shape on
+// phone, so their objects also have -phone stills.
+import type { ObjName } from "../scripts/dust/core";
 
 interface Props {
   name: ObjName;
@@ -21,9 +22,18 @@ const LABELS: Record<ObjName, [fig: string, title: string]> = {
 };
 const [fig, title] = LABELS[name];
 const band = name === "strip";
-const still = (MATHS as readonly string[]).includes(name);
-const phone = name === "silk" || name === "strip";
-const size = { silk: [480, 480], strip: [1200, 72] }[name as string] ?? [480, 360];
+// width, height of the still and whether it has a -phone version
+const STILLS: Partial<Record<ObjName, [number, number, boolean]>> = {
+  bloom: [480, 480, true],
+  ribbons: [480, 360, false],
+  shell: [480, 360, false],
+  strip: [1200, 72, true],
+  petals: [480, 360, false],
+};
+const stillInfo = STILLS[name];
+const still = !!stillInfo;
+const phone = !!stillInfo?.[2];
+const size = stillInfo ?? [480, 360];
 const src = (variant: string, theme: string) => `/figures/${name}${variant}-${theme}.png`;
 const phoneMq = "(max-width: 759px)";
 const rot = "YAW 0.0° · PITCH 0.0°";

@@ -1,13 +1,36 @@
 // Still frames of the dust objects at rest, for the no-JavaScript images and the link preview.
-// points() builds a maths object with src/scripts/dust/core.ts and places every dot with its shown() at rest
-// (no spin, no tilt, morph finished), so position, size and rim-lit alpha match the engine.
+// points() builds an object with src/scripts/dust/core.ts and places every dot with its shown() at rest
+// (no spin, no tilt, morph finished), so position, size and rim-lit alpha match the engine. Picture objects need
+// their Picture from loadPicture(), which decodes the image in the browser page the same way the site does.
 // drawDots() runs in the browser page and draws them as round dots the way the engine's shader does.
-import { buildObject, dotSize, fieldSize, fillMeta, makeRandoms, shown } from "../src/scripts/dust/core.ts";
+import { readFile } from "node:fs/promises";
+import { analysePicture, buildObject, dotSize, fieldSize, fillMeta, makeRandoms, PICTURE_SIZE, PICTURES, shown } from "../src/scripts/dust/core.ts";
+
+// Picture of a picture object (from public/), decoded at PICTURE_SIZE in `page`; null for maths objects.
+export async function loadPicture(page, name) {
+  if (!(name in PICTURES)) return null;
+  const file = new URL(`../public${PICTURES[name]}`, import.meta.url);
+  const dataUrl = `data:image/webp;base64,${(await readFile(file)).toString("base64")}`;
+  const rgba = await page.evaluate(
+    async ([src, s]) => {
+      const im = new Image();
+      im.src = src;
+      await im.decode();
+      const c = document.createElement("canvas");
+      c.width = c.height = s;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(im, 0, 0, s, s);
+      return Array.from(x.getImageData(0, 0, s, s).data);
+    },
+    [dataUrl, PICTURE_SIZE],
+  );
+  return analysePicture(new Uint8ClampedArray(rgba));
+}
 
 // phone: the engine's small-screen field (26,000 dots, larger dots); otherwise 60,000.
-export function points(name, w, h, phone) {
+export function points(name, w, h, phone, pic = null) {
   const N = fieldSize(true, phone), R = makeRandoms(N), size = dotSize(phone);
-  const obj = buildObject(name, w, h, N), meta = new Float32Array(N * 4), from = new Float32Array(N * 4), S = new Float32Array(4);
+  const obj = buildObject(name, w, h, N, pic), meta = new Float32Array(N * 4), from = new Float32Array(N * 4), S = new Float32Array(4);
   fillMeta(obj, R, w, meta);
   const U = { cx: w / 2, cy: h / 2, w, h, yaw: 0, pitch: 0, t: 1e3, now: 0 };
   const pts = new Array(N * 5);

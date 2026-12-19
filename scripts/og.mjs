@@ -1,9 +1,9 @@
-// Renders the link-preview image public/og.png (1200x630): name, title and the one sentence on paper, with the silk dust object at rest.
+// Renders the link-preview image public/og.png (1200x630): name, title and the one sentence on paper, with the home page's dust object (bloom) at rest.
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { facts } from "../src/facts.ts";
-import { points, drawDots } from "./dots-still.mjs";
+import { points, drawDots, loadPicture } from "./dots-still.mjs";
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const font = (file) => `url(data:font/woff2;base64,${readFileSync(path(`../node_modules/${file}`)).toString("base64")})`;
@@ -40,10 +40,10 @@ const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msed
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
-// the silk object at rest, as on the home page
+// the bloom object at rest, as on the home page
 await page.evaluate(
   ([draw, args]) => new Function(`return ${draw}`)()({ ...args, canvas: document.querySelector("canvas") }),
-  [drawDots.toString(), { pts: points("silk", 400, 400, false), w: 400, h: 400, dpr: 1, ink: "#111110", accent: "#c93a0a", dark: false }],
+  [drawDots.toString(), { pts: points("bloom", 400, 400, false, await loadPicture(page, "bloom")), w: 400, h: 400, dpr: 1, ink: "#111110", accent: "#c93a0a", dark: false }],
 );
 await page.screenshot({ path: path("../public/og.png") });
 await browser.close();

@@ -241,8 +241,8 @@ footer {
   width: 100%;
   aspect-ratio: 4 / 3;
 }
-.slot[data-slot="silk"] {
-  aspect-ratio: 1;
+.hero-home .slot {
+  aspect-ratio: 1; /* Home's figure box: 5 columns, square */
 }
 .slot[data-slot="strip"] {
   aspect-ratio: auto;
@@ -787,7 +787,7 @@ footer {
   .hero-home .fig-wrap {
     margin-top: var(--s7);
   }
-  .slot[data-slot="silk"] {
+  .hero-home .slot {
     aspect-ratio: 4 / 3;
   }
   .slot[data-slot="strip"] {

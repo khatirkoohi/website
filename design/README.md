@@ -75,14 +75,14 @@ Each page shows one **still 3D object made of fine dust**, lit from the rim: bri
 
 | Object | Built from | Page | Box | Label (top right) |
 |---|---|---|---|---|
-| `silk`: two sheets of cloth folding through each other, partly drawn as fine lines | maths | Home | 5 cols, square (4:3 on phone) | `SILK / CLOTH` |
-| `torus`: a torus pushed in and out by noise, seen steeply, grainy like a scan | maths | Work | 4:3 | `TORUS / SCAN` |
-| `sphere`: a sphere of dust lit from behind its edge, with a faint haze inside | maths | Writing | 4:3 | `SPHERE / DUST` |
+| `bloom`: folded cloth (`obj/silk-a.webp`) | picture | Home | 5 cols, square (4:3 on phone) | `BLOOM / CLOTH` |
+| `ribbons`: five looping bands (`obj/ribbons.webp`) | picture | Work | 4:3 | `RIBBONS / FIVE BANDS` |
+| `shell`: a spiral shell (`obj/shell-a.webp`) | picture | Writing | 4:3 | `SHELL / SPIRAL` |
 | `strip`: a long strip of cloth twisting along the page, with four accent marks | maths | CV | full width × 72 px (48 on phone) | `[ FIG. 04 ] STRIP` |
-| `halo`: a ring of dust at a steep angle, a fainter outer ring, haze across the disc | maths | Contact | 4:3 | `HALO / RING` |
-| `bloom` (`obj/silk-a.webp`), `ribbons`, `shell` (`obj/shell-a.webp`), `petals` | picture | none by default; any slot can name one | | `BLOOM / CLOTH`, `RIBBONS / FIVE BANDS`, `SHELL / SPIRAL`, `PETALS / CLUSTER` |
+| `petals`: a cluster of petals (`obj/petals.webp`) | picture | Contact | 4:3 | `PETALS / CLUSTER` |
+| `silk` (two folding sheets of cloth), `torus` (a noisy torus), `sphere` (a rim-lit dust sphere), `halo` (a steep dust ring) | maths | none; any slot can name one | | `SILK / CLOTH`, `TORUS / SCAN`, `SPHERE / DUST`, `HALO / RING` |
 
-**Picture objects** sample a render of dust on black: each dot lands on a pixel in proportion to its brightness (luminance^1.5 above 0.06), takes its alpha from that brightness and a depth from it too (brighter is nearer, plus a gentle dome). They spin 0.35 rad while settling instead of 1.1. The pictures live in `public/obj/`; the build worker fetches one only when a slot names it. If a picture can't be loaded, the object falls back to the dust sphere.
+**Picture objects** sample a render of dust on black: each dot lands on a pixel in proportion to its brightness (luminance^1.5 above 0.06), takes its alpha from that brightness and a depth from it too (brighter is nearer, plus a gentle dome). They spin 0.35 rad while settling instead of 1.1. The pictures live in `public/obj/`; the build worker fetches one only when a slot names it, so each page fetches only its own. If a picture can't be loaded, the object falls back to the dust sphere.
 
 **Licence:** the pictures in `public/obj/` (and their sources in `design/motion/obj/`, kept out of git) were made with Recraft on a paid plan. They are owned by the site's owner and may be used commercially, including on the live site.
 
@@ -102,7 +102,7 @@ The objects are still at rest; they move only when a page changes or the pointer
 8. **Rest:** no `requestAnimationFrame` while nothing changes. A scroll or resize draws one frame; a resize rebuilds the object only if the slot's rounded size changed.
 9. **Pointer (mouse only):** dots within about 70 px move away (up to 22 px), and the object leans toward the pointer while it is within 80 px of the slot (up to about 14° of yaw and 10° of pitch).
 10. **A page without a slot** fades the canvas out in 0.5 s, so the dots fade in place; the next page's dots fade back in as they fly.
-11. **No JavaScript:** the router falls back to normal links; each slot shows a still of its maths object at rest (`<noscript>` image, `npm run figures`, drawn with the engine's `shown()`, dot size, gain and rim light).
+11. **No JavaScript:** the router falls back to normal links; each slot shows a still of its object at rest (`<noscript>` image, `npm run figures`, drawn with the engine's `shown()`, dot size, gain and rim light; picture objects from the same pictures).
 12. **Reduced motion** (`prefers-reduced-motion: reduce`): no morph (dots jump), no spin, no tilt, no push, no crossfade.
 13. **Cost:** device pixel ratio capped at 2. The main thread spends well under 1 ms per frame during a morph at 60,000 dots (Edge, integrated GPU); the snapshot at a page change takes a few tens of ms.
 

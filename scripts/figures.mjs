@@ -1,19 +1,19 @@
-// Renders each maths dust object at rest to public/figures/<name>[-phone]-<theme>.png at 2x (transparent),
+// Renders the dust object of each page at rest to public/figures/<name>[-phone]-<theme>.png at 2x (transparent),
 // for the <noscript> images in src/components/Figure.astro. Images for names no longer drawn are removed.
 import { chromium } from "playwright-core";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { points, drawDots } from "./dots-still.mjs";
+import { points, drawDots, loadPicture } from "./dots-still.mjs";
 
 const out = fileURLToPath(new URL("../public/figures/", import.meta.url));
 
 // Box sizes in CSS px: desktop column is 5/12 of 1200 minus the gap (480); phone content is 390 - 2 x 20.
 const figures = [
-  ["silk", 480, 480],
-  ["silk-phone", 350, 263],
-  ["torus", 480, 360],
-  ["sphere", 480, 360],
-  ["halo", 480, 360],
+  ["bloom", 480, 480],
+  ["bloom-phone", 350, 263],
+  ["ribbons", 480, 360],
+  ["shell", 480, 360],
+  ["petals", 480, 360],
   ["strip", 1200, 72],
   ["strip-phone", 350, 48],
 ];
@@ -33,7 +33,7 @@ await page.setContent("<canvas></canvas>");
 let n = 0;
 for (const [file, w, h] of figures) {
   const [name, variant] = file.split("-");
-  const pts = points(name, w, h, variant === "phone");
+  const pts = points(name, w, h, variant === "phone", await loadPicture(page, name));
   for (const [theme, c] of Object.entries(themes)) {
     const dataUrl = await page.evaluate(
       ([draw, args]) => {
